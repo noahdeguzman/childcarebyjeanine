@@ -105,16 +105,19 @@
 
   /* Testimonials */
   .reviews{background:var(--blush)}
-  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .quote{background:var(--cream);border-radius:var(--radius);border:1.5px solid var(--tan);padding:34px 28px 28px;text-align:center;display:flex;flex-direction:column}
+  .quotes{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 10% 8px;margin:0 -24px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .quotes::-webkit-scrollbar{display:none}
+  .quote{background:var(--cream);border-radius:var(--radius);border:1.5px solid var(--tan);flex:0 0 80%;scroll-snap-align:center;display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"stars text" "who text" ". text";column-gap:40px;align-items:start;text-align:left;padding:44px 48px}
+  .quote .stars{grid-area:stars}
+  .quote .who{grid-area:who;margin-top:10px}
   .stars{color:var(--star);font-size:1.4rem;letter-spacing:4px;margin-bottom:14px}
-  .quote p{font-weight:300;flex:1;font-size:.98rem;line-height:1.65}
-  .quote hr{border:none;border-top:1.5px solid var(--tan);width:60%;margin:20px auto 14px}
+  .quote p{grid-area:text;font-weight:300;font-size:1.05rem;line-height:1.7;border-left:1.5px solid var(--tan);padding-left:40px}
+  .quote hr{display:none;border:none;border-top:1.5px solid var(--tan);width:60%;margin:20px auto 14px}
   .quote .who{font-weight:600}
   .quote .who span{display:block;font-weight:300;color:var(--muted);font-size:.9rem}
   .pending{display:inline-block;background:var(--tan);font-size:.72rem;font-weight:700;padding:4px 12px 2px;border-radius:999px;margin-bottom:12px;letter-spacing:.06em;text-transform:uppercase}
   .center{text-align:center;margin-top:40px}
-  .carousel-nav{display:none;justify-content:center;align-items:center;gap:14px;margin-top:22px}
+  .carousel-nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:22px}
   .carousel-nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--tan);background:var(--cream);color:var(--sage-dark);font-size:1.1rem;cursor:pointer;display:grid;place-items:center;font-family:inherit}
   .carousel-nav button:disabled{opacity:.35;cursor:default}
   .dots-nav{display:flex;gap:8px}
@@ -185,9 +188,12 @@
     .cards{grid-template-columns:1fr}
     .quotes{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;margin:0 -24px;padding:4px 24px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .quotes::-webkit-scrollbar{display:none}
-    .quote{flex:0 0 86%;scroll-snap-align:start}
+    .quote{flex:0 0 86%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:34px 28px 28px}
+    .quote p{flex:1;border-left:none;padding-left:0;font-size:.98rem;line-height:1.65}
+    .quote hr{display:block}
+    .quote .who{margin-top:0}
+    .quotes{-webkit-mask-image:none;mask-image:none}
     .quotes .reveal{opacity:1;transform:none}
-    .carousel-nav{display:flex}
     .about-photo{max-width:400px}
   }
   @media (max-width:720px){

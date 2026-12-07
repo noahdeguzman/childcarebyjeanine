@@ -53,7 +53,7 @@ document.getElementById('quotes').innerHTML = SETTINGS.testimonials.map(t => `
     [...dots.children].forEach((s, k) => s.classList.toggle('on', k === i));
     prev.disabled = i === 0; next.disabled = i === cards.length - 1;
   };
-  const go = i => cards[Math.max(0, Math.min(cards.length - 1, i))].scrollIntoView({behavior: 'smooth', block: 'nearest', inline: 'start'});
+  const go = i => cards[Math.max(0, Math.min(cards.length - 1, i))].scrollIntoView({behavior: 'smooth', block: 'nearest', inline: matchMedia('(max-width:960px)').matches ? 'start' : 'center'});
   prev.addEventListener('click', () => go(current() - 1));
   next.addEventListener('click', () => go(current() + 1));
   track.addEventListener('scroll', () => requestAnimationFrame(update), {passive: true});
