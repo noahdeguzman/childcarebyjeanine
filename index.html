@@ -114,6 +114,13 @@
   .quote .who span{display:block;font-weight:300;color:var(--muted);font-size:.9rem}
   .pending{display:inline-block;background:var(--tan);font-size:.72rem;font-weight:700;padding:4px 12px 2px;border-radius:999px;margin-bottom:12px;letter-spacing:.06em;text-transform:uppercase}
   .center{text-align:center;margin-top:40px}
+  .carousel-nav{display:none;justify-content:center;align-items:center;gap:14px;margin-top:22px}
+  .carousel-nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--tan);background:var(--cream);color:var(--sage-dark);font-size:1.1rem;cursor:pointer;display:grid;place-items:center;font-family:inherit}
+  .carousel-nav button:disabled{opacity:.35;cursor:default}
+  .dots-nav{display:flex;gap:8px}
+  .dots-nav span{width:8px;height:8px;border-radius:999px;background:var(--blush-2);transition:all .25s}
+  .dots-nav span.on{width:22px;background:var(--sage-dark)}
+
 
   /* Booking */
   .tabs{display:inline-flex;background:var(--blush);border-radius:999px;padding:6px;margin:0 auto 40px;position:relative}
@@ -175,7 +182,12 @@
     .hero .wrap,.about .wrap,.book-grid{grid-template-columns:1fr}
     .hero-art{max-width:380px;margin-top:20px}
     .tag.t1{left:-4%}.tag.t2{right:-2%}
-    .cards,.quotes{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .quotes{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;margin:0 -24px;padding:4px 24px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .quotes::-webkit-scrollbar{display:none}
+    .quote{flex:0 0 86%;scroll-snap-align:start}
+    .quotes .reveal{opacity:1;transform:none}
+    .carousel-nav{display:flex}
     .about-photo{max-width:400px}
   }
   @media (max-width:720px){
@@ -289,6 +301,7 @@
       <p>Kind words from the families I care for.</p>
     </div>
     <div class="quotes" id="quotes"></div>
+    <div class="carousel-nav" aria-label="Testimonials navigation"><button type="button" id="q-prev" aria-label="Previous review">‹</button><div class="dots-nav" id="q-dots"></div><button type="button" id="q-next" aria-label="Next review">›</button></div>
     <div class="center reveal">
       <a class="btn soft" id="feedback-link" href="#" target="_blank" rel="noopener">⭐ Leave a review</a>
     </div>

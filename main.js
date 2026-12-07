@@ -36,6 +36,31 @@ document.getElementById('quotes').innerHTML = SETTINGS.testimonials.map(t => `
     <div class="who">${esc(t.name)}<span>${esc(t.detail || '')}</span></div>
   </div>`).join('');
 
+// Testimonials carousel (mobile)
+(() => {
+  const track = document.getElementById('quotes');
+  const cards = [...track.children];
+  const dots = document.getElementById('q-dots');
+  const prev = document.getElementById('q-prev'), next = document.getElementById('q-next');
+  dots.innerHTML = cards.map(() => '<span></span>').join('');
+  const current = () => {
+    const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
+    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) return cards.length - 1;
+    return Math.round(track.scrollLeft / step);
+  };
+  const update = () => {
+    const i = current();
+    [...dots.children].forEach((s, k) => s.classList.toggle('on', k === i));
+    prev.disabled = i === 0; next.disabled = i === cards.length - 1;
+  };
+  const go = i => cards[Math.max(0, Math.min(cards.length - 1, i))].scrollIntoView({behavior: 'smooth', block: 'nearest', inline: 'start'});
+  prev.addEventListener('click', () => go(current() - 1));
+  next.addEventListener('click', () => go(current() + 1));
+  track.addEventListener('scroll', () => requestAnimationFrame(update), {passive: true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
 // Calendar
 if (SETTINGS.googleCalendarId) {
   const src = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(SETTINGS.googleCalendarId) +
