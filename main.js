@@ -61,11 +61,14 @@ document.getElementById('quotes').innerHTML = SETTINGS.testimonials.map(t => `
   update();
 })();
 
-// Time dropdowns (30-minute steps, 6:00 AM - 11:30 PM)
+// Time dropdowns (30-minute steps). Start: 6:00 AM - 11:30 PM. End: 6:30 AM - 2:00 AM (late nights).
 document.querySelectorAll('select[data-times]').forEach(sel => {
-  for (let m = 6 * 60; m <= 23 * 60 + 30; m += 30) {
-    const h = Math.floor(m / 60), mm = m % 60;
-    const label = ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+  const isEnd = sel.dataset.times === 'end';
+  const from = isEnd ? 6 * 60 + 30 : 6 * 60, to = isEnd ? 26 * 60 : 23 * 60 + 30;
+  for (let m = from; m <= to; m += 30) {
+    const h = Math.floor(m / 60) % 24, mm = m % 60;
+    let label = ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+    if (m === 24 * 60) label += ' (midnight)';
     sel.add(new Option(label, label));
   }
 });
