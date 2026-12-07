@@ -61,8 +61,6 @@
   .hero h1 .script{display:block;font-size:clamp(5rem,11vw,8.4rem);text-transform:none;letter-spacing:0;margin:10px 0 18px -6px}
   .hero p.lead{font-size:1.2rem;color:var(--muted);max-width:28em;margin:18px 0 34px;font-weight:300}
   .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:38px}
-  .chip{background:var(--white);border-radius:999px;padding:9px 18px 7px;font-size:.92rem;font-weight:600;display:inline-flex;gap:8px;align-items:center}
 
   .hero-art{position:relative;aspect-ratio:4/5;max-width:430px;width:100%;justify-self:center}
   .arch{position:absolute;inset:0;border-radius:999px 999px 36px 36px;background:var(--white);padding:18px}
@@ -70,8 +68,10 @@
   .arch-inner img{width:100%;height:100%;object-fit:cover}
   .dots{position:absolute;inset:-26px;border-radius:999px 999px 40px 40px;border:3px dotted rgba(138,122,115,.35);pointer-events:none}
   .tag{position:absolute;background:var(--white);border-radius:18px;padding:12px 18px 10px;box-shadow:0 12px 30px rgba(74,61,56,.1);font-weight:600;font-size:.92rem;display:flex;gap:10px;align-items:center}
-  .tag.t1{top:14%;left:-12%;animation:bob 6s ease-in-out infinite}
-  .tag.t2{bottom:12%;right:-8%;animation:bob 6s ease-in-out -3s infinite}
+  .tag{white-space:nowrap}
+  .tag.t1{top:12%;left:-14%;animation:bob 6s ease-in-out infinite}
+  .tag.t2{top:48%;right:-12%;animation:bob 6s ease-in-out -2s infinite}
+  .tag.t3{bottom:9%;left:-8%;animation:bob 6s ease-in-out -4s infinite}
   @keyframes bob{50%{translate:0 -10px}}
 
   .wave{display:block;width:100%;height:60px;margin-top:-59px;position:relative}
@@ -229,7 +229,7 @@
   @media (max-width:960px){
     .hero .wrap,.about .wrap,.book-grid{grid-template-columns:1fr}
     .hero-art{max-width:380px;margin-top:20px}
-    .tag.t1{left:-4%}.tag.t2{right:-2%}
+    .tag.t1{left:-4%}.tag.t2{right:-3%}.tag.t3{left:-2%}
     .cards{grid-template-columns:1fr}
     .quotes{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;margin:0 -24px;padding:4px 24px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .quotes::-webkit-scrollbar{display:none}
@@ -245,6 +245,8 @@
     body{font-size:17px}
     .nav-links{display:none}
     nav .logo img{height:46px}
+    .tag{font-size:.8rem;padding:9px 14px 7px;gap:7px}
+    .tag.t2{top:30%}
     section{padding:76px 0}
     .row,.row3{grid-template-columns:1fr}
     form{padding:24px}
@@ -280,11 +282,6 @@
         <a href="#book" class="btn">Book a meet &amp; greet</a>
         <a href="#services" class="btn soft">Services</a>
       </div>
-      <div class="chips">
-        <span class="chip">🧸 ECEA certified</span>
-        <span class="chip">⭐ 5+ years experience</span>
-        <span class="chip">🌿 Play-based</span>
-      </div>
     </div>
     <div class="hero-art">
       <div class="dots"></div>
@@ -293,8 +290,9 @@
           <img src="hero.jpg" alt="Jeanine smiling under colourful umbrellas" style="object-position:50% 60%">
         </div>
       </div>
-      <div class="tag t1">💍 Wedding nanny</div>
-      <div class="tag t2">🚗 Mobile care</div>
+      <div class="tag t1">🧸 ECEA certified</div>
+      <div class="tag t2">⭐ 5+ years experience</div>
+      <div class="tag t3">🌿 Play-based</div>
     </div>
   </div>
 </header>
@@ -466,6 +464,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=2efceab"></script>
+<script src="main.js?v=badges1"></script>
 </body>
 </html>
