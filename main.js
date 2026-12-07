@@ -293,11 +293,6 @@ tabs.forEach(t => t.addEventListener('click', () => {
   tabs.forEach(x => x.setAttribute('aria-selected', x === t));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t.dataset.panel));
 }));
-document.querySelectorAll('.js-to-new').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault();
-  document.querySelector('[data-panel="new"]').click();
-  document.getElementById('book').scrollIntoView({behavior: 'smooth'});
-}));
 if (location.hash === '#book-current') document.querySelector('[data-panel="current"]').click();
 
 // Forms (sent with FormSubmit's AJAX endpoint so parents stay on the page)
@@ -313,9 +308,8 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
   const data = Object.fromEntries(new FormData(f));
   if (data._honey) return; // bot filled the hidden field
   for (const k in data) if (typeof data[k] === 'string') data[k] = data[k].slice(0, 2000);
-  if (data['Family code']) data['Family code'] = data['Family code'].trim().toUpperCase();
   data._subject = f.dataset.subject;
-  if (f.dataset.subject.startsWith('Current family')) data._subject = 'Booking request: ' + (data.Name || '') + ' (code ' + (data['Family code'] || 'none') + ')';
+  if (f.dataset.subject.startsWith('Current family')) data._subject = 'Booking request: ' + (data.Name || '') + (data.Date ? ' on ' + data.Date : '');
   data._template = 'table';
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + SETTINGS.email, {

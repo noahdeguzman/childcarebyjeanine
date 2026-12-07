@@ -198,9 +198,6 @@
   .dp-foot{display:flex;justify-content:space-between;margin-top:10px;padding:10px 4px 0;border-top:1.5px dashed var(--blush-2)}
   .dp-foot button{border:none;background:none;font:inherit;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sage-dark);cursor:pointer;padding:6px 4px}
   .dp-foot button:first-child{color:var(--muted)}
-  .code-box{background:var(--sage-soft);border-radius:20px;padding:16px 16px 4px;margin-bottom:18px}
-  .code-box input{background:var(--white);border-color:transparent;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
-  .code-box input::placeholder{letter-spacing:.06em;font-weight:400;text-transform:none}
   .hint{font-size:.85rem;color:var(--muted);margin:-6px 0 12px}
   .hint a{color:var(--sage-dark);font-weight:600}
   .form-note{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
@@ -385,7 +382,7 @@
           <ol class="steps">
             <li><h3>Request a meet &amp; greet</h3><p>Tell me about your family and pick a few times that work.</p></li>
             <li><h3>We meet</h3><p>A relaxed visit to chat routines, needs and get to know each other.</p></li>
-            <li><h3>Book your first sit</h3><p>Once we're a fit, you'll get your own private family code to book anytime.</p></li>
+            <li><h3>Book your first sit</h3><p>Once we're a fit, you can book me anytime from the Current family tab.</p></li>
           </ol>
         </div>
         <form class="js-form" data-subject="New family: meet & greet request">
@@ -428,11 +425,6 @@
         <form class="js-form" data-subject="Current family: booking request">
           <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
           <h3>Booking request</h3>
-          <div class="code-box">
-            <label for="c-code">Family code</label>
-            <input id="c-code" name="Family code" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. ROSE-27">
-            <p class="hint">🔒 Your private code from Jeanine. New to Childcare by Jeanine? <a href="#book" class="js-to-new">Book a meet &amp; greet first.</a></p>
-          </div>
           <div class="row">
             <div><label for="c-name">Your name</label><input id="c-name" name="Name" required maxlength="80" autocomplete="name"></div>
             <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required></div>
@@ -475,6 +467,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=code1"></script>
+<script src="main.js?v=nocode1"></script>
 </body>
 </html>
