@@ -153,6 +153,36 @@
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sage)}
   textarea{min-height:110px;resize:vertical}
   form .btn{width:100%;margin-top:4px}
+  /* Custom selects */
+  select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236F8466' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
+  select:invalid{color:var(--muted)}
+
+  /* Date picker */
+  .dp-wrap{position:relative}
+  .dp-field{cursor:pointer;padding-right:46px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236F8466' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='4'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;caret-color:transparent}
+  .dp-field.invalid{border-color:#E2A0A0;background-color:#FFF4F4}
+  .dp-pop{position:absolute;top:calc(100% - 8px);left:0;z-index:30;width:320px;max-width:calc(100vw - 48px);background:var(--white);border:1.5px solid var(--blush-2);border-radius:28px;box-shadow:0 22px 50px rgba(74,61,56,.16);padding:18px 18px 14px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  .dp-pop.open{opacity:1;transform:none;pointer-events:auto}
+  .dp-pop.right{left:auto;right:0;transform-origin:top right}
+  .dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .dp-title{display:flex;align-items:baseline;gap:8px;padding-left:4px}
+  .dp-month{font-family:'Sacramento',cursive;font-size:2.3rem;line-height:1;color:var(--sage-dark)}
+  .dp-year{font-size:.78rem;letter-spacing:.2em;font-weight:600;color:var(--muted)}
+  .dp-nav{display:flex;gap:6px}
+  .dp-nav button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--blush-2);background:var(--cream);color:var(--sage-dark);cursor:pointer;display:grid;place-items:center;transition:background .15s}
+  .dp-nav button:hover:not(:disabled){background:var(--blush)}
+  .dp-nav button:disabled{opacity:.3;cursor:default}
+  .dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .dp-dow{font-size:.68rem;letter-spacing:.14em;font-weight:700;color:var(--muted);padding:6px 0 4px;text-transform:uppercase}
+  .dp-day{aspect-ratio:1;border:none;background:transparent;border-radius:50%;font:inherit;font-size:.95rem;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding-top:2px;transition:background .15s,color .15s;margin:0}
+  .dp-day:hover:not(:disabled){background:var(--blush)}
+  .dp-day:focus-visible{outline:2px solid var(--sage);outline-offset:1px}
+  .dp-day.today{box-shadow:inset 0 0 0 1.5px var(--sage)}
+  .dp-day.sel{background:var(--sage-dark);color:#fff;font-weight:700;box-shadow:none}
+  .dp-day:disabled{color:#D3C7C2;cursor:default}
+  .dp-foot{display:flex;justify-content:space-between;margin-top:10px;padding:10px 4px 0;border-top:1.5px dashed var(--blush-2)}
+  .dp-foot button{border:none;background:none;font:inherit;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sage-dark);cursor:pointer;padding:6px 4px}
+  .dp-foot button:first-child{color:var(--muted)}
   .form-note{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
   .thanks{text-align:center;padding:40px 10px}
   .thanks .script{font-size:4.4rem}
@@ -355,7 +385,7 @@
           <label for="n-kids">Kids &amp; ages</label>
           <input id="n-kids" name="Kids and ages" placeholder="e.g. 2 kids, ages 3 and 6" required>
           <div class="row">
-            <div><label for="n-date">Preferred date</label><input id="n-date" name="Preferred meet date" type="date" required></div>
+            <div><label for="n-date">Preferred date</label><input id="n-date" name="Preferred meet date" class="dp" required></div>
             <div><label for="n-time">Preferred time</label>
               <select id="n-time" name="Preferred meet time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Flexible</option></select></div>
           </div>
@@ -385,9 +415,9 @@
             <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required></div>
           </div>
           <div class="row3">
-            <div><label for="c-date">Date</label><input id="c-date" name="Date" type="date" required></div>
-            <div><label for="c-start">Start</label><input id="c-start" name="Start time" type="time" required></div>
-            <div><label for="c-end">End</label><input id="c-end" name="End time" type="time" required></div>
+            <div><label for="c-date">Date</label><input id="c-date" name="Date" class="dp" required></div>
+            <div><label for="c-start">Start</label><select id="c-start" name="Start time" required data-times><option value="">Select</option></select></div>
+            <div><label for="c-end">End</label><select id="c-end" name="End time" required data-times><option value="">Select</option></select></div>
           </div>
           <div class="row">
             <div><label for="c-service">Type</label>

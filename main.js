@@ -61,6 +61,119 @@ document.getElementById('quotes').innerHTML = SETTINGS.testimonials.map(t => `
   update();
 })();
 
+// Time dropdowns (30-minute steps, 6:00 AM - 11:30 PM)
+document.querySelectorAll('select[data-times]').forEach(sel => {
+  for (let m = 6 * 60; m <= 23 * 60 + 30; m += 30) {
+    const h = Math.floor(m / 60), mm = m % 60;
+    const label = ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+    sel.add(new Option(label, label));
+  }
+});
+
+// Custom date picker
+(() => {
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const fmt = d => d.toLocaleDateString('en-CA', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+  const sameDay = (a, b) => a && b && a.toDateString() === b.toDateString();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const icon = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  let openPicker = null;
+
+  document.querySelectorAll('input.dp').forEach(input => {
+    input.readOnly = true;
+    input.classList.add('dp-field');
+    input.placeholder = 'Pick a date';
+    input.setAttribute('aria-haspopup', 'dialog');
+    input.autocomplete = 'off';
+    const wrap = document.createElement('div');
+    wrap.className = 'dp-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const pop = document.createElement('div');
+    pop.className = 'dp-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Choose a date');
+    wrap.appendChild(pop);
+
+    let selected = null, view = new Date(minMonth), focusDay = new Date(today);
+
+    const render = () => {
+      const y = view.getFullYear(), m = view.getMonth();
+      const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+      let cells = DOW.map(d => `<div class="dp-dow">${d}</div>`).join('');
+      for (let i = 0; i < first; i++) cells += '<div></div>';
+      for (let d = 1; d <= days; d++) {
+        const date = new Date(y, m, d);
+        const cls = ['dp-day', sameDay(date, today) && 'today', sameDay(date, selected) && 'sel'].filter(Boolean).join(' ');
+        cells += `<button type="button" class="${cls}" data-day="${d}" ${date < today ? 'disabled' : ''} tabindex="${sameDay(date, focusDay) ? 0 : -1}" aria-label="${fmt(date)}" ${sameDay(date, selected) ? 'aria-pressed="true"' : ''}>${d}</button>`;
+      }
+      pop.innerHTML = `
+        <div class="dp-head">
+          <div class="dp-title"><span class="dp-month">${MONTHS[m].toLowerCase()}</span><span class="dp-year">${y}</span></div>
+          <div class="dp-nav">
+            <button type="button" data-nav="-1" aria-label="Previous month" ${view <= minMonth ? 'disabled' : ''}>${icon('m15 18-6-6 6-6')}</button>
+            <button type="button" data-nav="1" aria-label="Next month">${icon('m9 18 6-6-6-6')}</button>
+          </div>
+        </div>
+        <div class="dp-grid" role="grid">${cells}</div>
+        <div class="dp-foot"><button type="button" data-act="clear">Clear</button><button type="button" data-act="today">Today</button></div>`;
+    };
+
+    const open = () => {
+      if (openPicker && openPicker !== close) openPicker();
+      focusDay = selected ? new Date(selected) : new Date(today);
+      view = new Date(focusDay.getFullYear(), focusDay.getMonth(), 1);
+      render();
+      pop.classList.toggle('right', wrap.getBoundingClientRect().left + 330 > window.innerWidth);
+      pop.classList.add('open');
+      input.setAttribute('aria-expanded', 'true');
+      openPicker = close;
+      requestAnimationFrame(() => pop.querySelector('.dp-day[tabindex="0"]')?.focus());
+    };
+    const close = (refocus) => {
+      pop.classList.remove('open');
+      input.setAttribute('aria-expanded', 'false');
+      if (openPicker === close) openPicker = null;
+      if (refocus === true) input.focus();
+    };
+    const choose = date => {
+      selected = date;
+      input.value = fmt(date);
+      input.classList.remove('invalid');
+      close(true);
+    };
+    const moveFocus = delta => {
+      const next = new Date(focusDay); next.setDate(next.getDate() + delta);
+      if (next < today) return;
+      focusDay = next;
+      if (next.getMonth() !== view.getMonth() || next.getFullYear() !== view.getFullYear()) view = new Date(next.getFullYear(), next.getMonth(), 1);
+      render();
+      pop.querySelector('.dp-day[tabindex="0"]')?.focus();
+    };
+
+    input.addEventListener('click', () => pop.classList.contains('open') ? close() : open());
+    input.addEventListener('keydown', e => { if (['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); open(); } });
+    pop.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.nav) { view = new Date(view.getFullYear(), view.getMonth() + +b.dataset.nav, 1); focusDay = new Date(view.getFullYear(), view.getMonth(), Math.max(1, view <= minMonth ? today.getDate() : 1)); render(); }
+      else if (b.dataset.day) choose(new Date(view.getFullYear(), view.getMonth(), +b.dataset.day));
+      else if (b.dataset.act === 'today') choose(new Date(today));
+      else if (b.dataset.act === 'clear') { selected = null; input.value = ''; close(true); }
+    });
+    pop.addEventListener('keydown', e => {
+      const map = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7};
+      if (e.key in map && e.target.classList.contains('dp-day')) { e.preventDefault(); moveFocus(map[e.key]); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    });
+    wrap.addEventListener('focusout', e => { if (!wrap.contains(e.relatedTarget) && e.relatedTarget) close(); });
+  });
+
+  document.addEventListener('click', e => { if (openPicker && !e.target.closest('.dp-wrap')) openPicker(); });
+})();
+
 // Calendar
 if (SETTINGS.googleCalendarId) {
   const src = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(SETTINGS.googleCalendarId) +
@@ -79,6 +192,8 @@ if (location.hash === '#book-current') document.querySelector('[data-panel="curr
 // Forms (sent with FormSubmit's AJAX endpoint so parents stay on the page)
 document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
+  const missing = [...f.querySelectorAll('input.dp[required]')].find(i => !i.value);
+  if (missing) { missing.classList.add('invalid'); missing.click(); return; }
   const btn = f.querySelector('button[type=submit]');
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Sending...';
