@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Childcare by Jeanine | Babysitting, mobile nanny &amp; wedding sitter</title>
+<meta name="description" content="Safe, nurturing, play-based childcare by Jeanine De Guzman. ECEA certified with 5+ years of experience. Babysitting, mobile nanny and wedding &amp; events sitting.">
+<link rel="icon" href="logo.png">
+<meta property="og:title" content="Childcare by Jeanine">
+<meta property="og:description" content="Safe. Nurturing. Play-based. Babysitting, mobile nanny and wedding & events sitting.">
+<meta property="og:image" content="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush:#FFEBEA;      /* her post background */
+    --blush-2:#FBDCDB;
+    --cream:#FFF8F6;
+    --white:#FFFFFF;
+    --sage:#A3B595;
+    --sage-dark:#6F8466;
+    --sage-soft:#E3EBDC;
+    --mint:#DDEFD9;
+    --ink:#4A3D38;        /* warm brown text */
+    --muted:#8A7A73;
+    --tan:#EED6B4;
+    --star:#F5C431;
+    --radius:32px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Josefin Sans',system-ui,sans-serif;font-weight:400;color:var(--ink);background:var(--cream);line-height:1.6;font-size:18px;overflow-x:hidden}
+  .script{font-family:'Sacramento',cursive;font-weight:400;color:var(--sage-dark);line-height:1}
+  h1,h2,h3{font-weight:600;letter-spacing:.02em}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .caps{text-transform:uppercase;letter-spacing:.22em;font-size:.78rem;font-weight:600}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:20;background:rgba(255,248,246,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(238,214,180,.5)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:78px}
+  nav .logo img{height:54px;display:block}
+  .nav-links{display:flex;gap:32px;list-style:none}
+  .nav-links a{text-decoration:none;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;font-weight:600;opacity:.75}
+  .nav-links a:hover{opacity:1;color:var(--sage-dark)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--sage-dark);color:#fff;font-family:inherit;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;text-decoration:none;padding:17px 30px 15px;border-radius:999px;border:none;cursor:pointer;transition:background .2s,transform .2s}
+  .btn:hover{background:#5C7055;transform:translateY(-2px)}
+  .btn.soft{background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--tan)}
+  .btn.soft:hover{background:var(--blush)}
+  .btn.small{padding:12px 22px 10px}
+
+  /* Hero */
+  .hero{background:var(--blush);position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:110px}
+  .hero .eyebrow{color:var(--sage-dark)}
+  .hero h1{font-size:clamp(1.6rem,3vw,2.1rem);text-transform:uppercase;letter-spacing:.2em;margin-top:22px}
+  .hero h1 .script{display:block;font-size:clamp(5rem,11vw,8.4rem);text-transform:none;letter-spacing:0;margin:2px 0 6px -6px}
+  .hero p.lead{font-size:1.2rem;color:var(--muted);max-width:28em;margin:18px 0 34px;font-weight:300}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:38px}
+  .chip{background:var(--white);border-radius:999px;padding:9px 18px 7px;font-size:.92rem;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+
+  .hero-art{position:relative;aspect-ratio:1/1;max-width:460px;width:100%;justify-self:center}
+  .arch{position:absolute;inset:0;border-radius:999px 999px 36px 36px;background:var(--white);padding:18px}
+  .arch-inner{width:100%;height:100%;border-radius:999px 999px 24px 24px;background:linear-gradient(180deg,var(--sage-soft),var(--blush-2));display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--sage-dark);font-weight:600;padding:30px}
+  .arch-inner img{width:100%;height:100%;object-fit:cover}
+  .dots{position:absolute;inset:-26px;border-radius:999px 999px 40px 40px;border:3px dotted rgba(138,122,115,.35);pointer-events:none}
+  .tag{position:absolute;background:var(--white);border-radius:18px;padding:12px 18px 10px;box-shadow:0 12px 30px rgba(74,61,56,.1);font-weight:600;font-size:.92rem;display:flex;gap:10px;align-items:center}
+  .tag.t1{top:14%;left:-12%;animation:bob 6s ease-in-out infinite}
+  .tag.t2{bottom:12%;right:-8%;animation:bob 6s ease-in-out -3s infinite}
+  @keyframes bob{50%{translate:0 -10px}}
+
+  .wave{display:block;width:100%;height:60px;margin-top:-59px;position:relative}
+
+  /* Section basics */
+  section{padding:100px 0}
+  .head{text-align:center;max-width:640px;margin:0 auto 56px}
+  .head .script{font-size:clamp(4rem,8vw,5.6rem)}
+  .head p{color:var(--muted);font-size:1.1rem;font-weight:300;margin-top:8px}
+
+  /* About */
+  .about .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center}
+  .about-photo{aspect-ratio:4/5;border-radius:var(--radius);background:linear-gradient(200deg,var(--blush-2),var(--sage-soft));display:grid;place-items:center;color:var(--sage-dark);font-weight:600;overflow:hidden;position:relative}
+  .about-photo img{width:100%;height:100%;object-fit:cover}
+  .about .script{font-size:clamp(3.6rem,7vw,4.8rem)}
+  .about h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:.2em;margin:4px 0 20px}
+  .about p{color:var(--muted);margin-bottom:16px;font-weight:300;font-size:1.1rem}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+  .fact{background:var(--blush);border-radius:24px;padding:20px 16px 16px;text-align:center}
+  .fact b{display:block;font-size:1.6rem;color:var(--sage-dark)}
+  .fact span{font-size:.85rem;color:var(--muted)}
+
+  /* Services */
+  .services{background:var(--white)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{background:var(--cream);border-radius:var(--radius);padding:38px 30px 32px;text-align:center;border:1.5px solid transparent;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:var(--tan);transform:translateY(-4px)}
+  .card .ico{width:86px;height:86px;border-radius:50%;background:var(--blush);display:grid;place-items:center;margin:0 auto 22px;border:3px solid var(--white);box-shadow:0 0 0 2px var(--blush-2)}
+  .card h3{text-transform:uppercase;letter-spacing:.16em;font-size:1rem;margin-bottom:12px}
+  .card p{color:var(--muted);font-weight:300}
+
+  /* Testimonials */
+  .reviews{background:var(--blush)}
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .quote{background:var(--cream);border-radius:var(--radius);border:1.5px solid var(--tan);padding:34px 28px 28px;text-align:center;display:flex;flex-direction:column}
+  .stars{color:var(--star);font-size:1.4rem;letter-spacing:4px;margin-bottom:14px}
+  .quote p{font-weight:300;flex:1;font-size:.98rem;line-height:1.65}
+  .quote hr{border:none;border-top:1.5px solid var(--tan);width:60%;margin:20px auto 14px}
+  .quote .who{font-weight:600}
+  .quote .who span{display:block;font-weight:300;color:var(--muted);font-size:.9rem}
+  .pending{display:inline-block;background:var(--tan);font-size:.72rem;font-weight:700;padding:4px 12px 2px;border-radius:999px;margin-bottom:12px;letter-spacing:.06em;text-transform:uppercase}
+  .center{text-align:center;margin-top:40px}
+
+  /* Booking */
+  .tabs{display:inline-flex;background:var(--blush);border-radius:999px;padding:6px;margin:0 auto 40px;position:relative}
+  .tabs-wrap{text-align:center}
+  .tab{border:none;background:transparent;font-family:inherit;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;padding:15px 26px 13px;border-radius:999px;cursor:pointer;color:var(--muted);transition:all .2s}
+  .tab[aria-selected="true"]{background:var(--white);color:var(--ink);box-shadow:0 4px 14px rgba(74,61,56,.08)}
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}}
+
+  .book-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+  .steps{list-style:none;counter-reset:s}
+  .steps li{position:relative;padding:0 0 26px 66px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-4px;width:46px;height:46px;border-radius:50%;background:var(--sage-soft);color:var(--sage-dark);display:grid;place-items:center;font-weight:700;font-size:1.1rem;padding-top:3px}
+  .steps li:not(:last-child)::after{content:"";position:absolute;left:22px;top:48px;bottom:4px;border-left:2px dotted var(--tan)}
+  .steps h3{text-transform:uppercase;letter-spacing:.14em;font-size:.95rem;margin-bottom:4px}
+  .steps p{color:var(--muted);font-weight:300}
+  .side-title{font-size:clamp(3rem,6vw,4rem);margin-bottom:18px}
+  .side-text{color:var(--muted);font-weight:300;margin-bottom:28px;font-size:1.08rem}
+
+  form{background:var(--white);border-radius:var(--radius);padding:36px;border:1.5px solid var(--blush-2)}
+  form h3{text-transform:uppercase;letter-spacing:.16em;font-size:1rem;margin-bottom:20px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+  label{display:block;font-weight:600;font-size:.86rem;margin-bottom:6px;letter-spacing:.03em}
+  input,select,textarea{width:100%;padding:14px 16px 12px;border-radius:16px;border:1.5px solid var(--blush-2);background:var(--cream);font:inherit;font-size:1rem;color:var(--ink);margin-bottom:16px;transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sage)}
+  textarea{min-height:110px;resize:vertical}
+  form .btn{width:100%;margin-top:4px}
+  .form-note{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
+  .thanks{text-align:center;padding:40px 10px}
+  .thanks .script{font-size:4.4rem}
+  .thanks p{color:var(--muted)}
+
+  .cal-card{background:var(--white);border-radius:var(--radius);padding:24px;border:1.5px solid var(--blush-2)}
+  .cal-card h3{text-transform:uppercase;letter-spacing:.16em;font-size:1rem;margin:6px 6px 4px}
+  .cal-card .legend{color:var(--muted);font-size:.9rem;margin:0 6px 16px;font-weight:300}
+  .cal-frame{border-radius:20px;overflow:hidden;background:var(--cream);aspect-ratio:4/3.4}
+  .cal-frame iframe{width:100%;height:100%;border:0}
+  .cal-empty{height:100%;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+  .cal-empty .script{font-size:3.4rem;margin-bottom:8px}
+
+  /* Contact strip */
+  .dm{background:var(--sage-soft);border-radius:48px;margin:0 16px;text-align:center;padding:80px 24px}
+  .dm .script{font-size:clamp(4rem,8vw,5.4rem)}
+  .dm p{color:var(--muted);margin:10px auto 28px;max-width:30em;font-weight:300;font-size:1.1rem}
+
+  footer{padding:56px 0 48px;text-align:center;color:var(--muted);font-size:.92rem}
+  footer img{height:76px;margin-bottom:14px}
+  .socials{display:flex;gap:18px;justify-content:center;margin:6px 0 14px}
+  .socials a{width:46px;height:46px;border-radius:50%;background:var(--blush);display:grid;place-items:center;transition:background .2s}
+  .socials a:hover{background:var(--blush-2)}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.tag{animation:none}}
+
+  @media (max-width:960px){
+    .hero .wrap,.about .wrap,.book-grid{grid-template-columns:1fr}
+    .hero-art{max-width:380px;margin-top:20px}
+    .tag.t1{left:-4%}.tag.t2{right:-2%}
+    .cards,.quotes{grid-template-columns:1fr}
+    .about-photo{max-width:400px}
+  }
+  @media (max-width:720px){
+    body{font-size:17px}
+    .nav-links{display:none}
+    nav .logo img{height:46px}
+    section{padding:76px 0}
+    .row,.row3{grid-template-columns:1fr}
+    form{padding:24px}
+    .facts{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .fact{padding:16px 8px 12px}
+    .tab{padding:13px 16px 11px;letter-spacing:.08em}
+    .dm{margin:0 8px;border-radius:32px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="logo"><img src="logo.png" alt="Childcare by Jeanine"></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#book">Book</a></li>
+    </ul>
+    <a href="#book" class="btn small">Book now</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="caps eyebrow">Babysitting · Mobile nanny · Weddings &amp; events</p>
+      <h1>Childcare by <span class="script">Jeanine</span></h1>
+      <p class="lead">Safe, nurturing, play-based care for your little ones, at home, on the go, or at your big day.</p>
+      <div class="hero-ctas">
+        <a href="#book" class="btn">Book a meet &amp; greet</a>
+        <a href="#services" class="btn soft">Services</a>
+      </div>
+      <div class="chips">
+        <span class="chip">🧸 ECEA certified</span>
+        <span class="chip">⭐ 5+ years experience</span>
+        <span class="chip">🌿 Play-based</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="dots"></div>
+      <div class="arch">
+        <div class="arch-inner">
+          <!-- Swap for a photo: <img src="hero.jpg" alt="Jeanine playing with a child"> -->
+          <span>Add a photo of Jeanine here</span>
+        </div>
+      </div>
+      <div class="tag t1">💍 Wedding nanny</div>
+      <div class="tag t2">🚗 Mobile care</div>
+    </div>
+  </div>
+</header>
+<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 0h1440v20c-120 26-240 38-360 30S840 18 720 22 480 54 360 50 120 28 0 20Z" fill="#FFEBEA"/></svg>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-photo reveal">
+      <!-- <img src="jeanine.jpg" alt="Jeanine De Guzman"> -->
+      <span>Headshot here</span>
+    </div>
+    <div class="reveal">
+      <span class="script">hi, I'm Jeanine</span>
+      <h2>Your family's go-to sitter</h2>
+      <p>I'm an ECEA-certified caregiver with over five years of experience caring for children. My approach is simple: keep kids safe, make them feel at home, and fill the day with play.</p>
+      <p>Whether you need a regular babysitter, a mobile nanny who comes to you, or someone to keep the little ones happy at your wedding or event, I'd love to help.</p>
+      <div class="facts">
+        <div class="fact"><b>5+</b><span>years caring for kids</span></div>
+        <div class="fact"><b>ECEA</b><span>certified</span></div>
+        <div class="fact"><b>5★</b><span>family reviews</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="script">services</span>
+      <p>Care that fits your family, wherever you need it.</p>
+    </div>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="ico"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#6F8466" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h26a0 0 0 0 1 0 0 13 13 0 0 1-13 13 13 13 0 0 1-13-13Z"/><path d="M34 22V12a4 4 0 0 1 4-4h2"/><circle cx="14" cy="40" r="3"/><circle cx="30" cy="40" r="3"/><path d="M21 22V9a13 13 0 0 1 13 13"/></svg></div>
+        <h3>Babysitting</h3>
+        <p>Date nights, appointments, or a few hours to yourself. Reliable care with routines, snacks and lots of play.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#6F8466" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="28" r="10"/><circle cx="30" cy="28" r="10"/><path d="m20 12 4-5 4 5"/><path d="M22 7h4"/></svg></div>
+        <h3>Weddings &amp; events</h3>
+        <p>A dedicated kids' sitter at your wedding, party or event, so parents and guests can actually enjoy the day.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#6F8466" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30v-6l5-10h26l5 10v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z"/><path d="M6 24h36"/><circle cx="14" cy="35" r="4"/><circle cx="34" cy="35" r="4"/></svg></div>
+        <h3>Mobile nanny</h3>
+        <p>I come to you, at home, at a hotel or on vacation, with activities and supplies ready to go.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="script">testimonials</span>
+      <p>Kind words from the families I care for.</p>
+    </div>
+    <div class="quotes" id="quotes"></div>
+    <div class="center reveal">
+      <a class="btn soft" id="feedback-link" href="#" target="_blank" rel="noopener">⭐ Leave a review</a>
+    </div>
+  </div>
+</section>
+
+<section id="book">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="script">book with me</span>
+      <p>New to Childcare by Jeanine, or already part of the family? Choose below.</p>
+    </div>
+
+    <div class="tabs-wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-panel="new">New family</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="current">Current family</button>
+      </div>
+    </div>
+
+    <!-- NEW FAMILIES -->
+    <div class="panel active" id="panel-new">
+      <div class="book-grid">
+        <div>
+          <span class="script side-title">let's meet!</span>
+          <p class="side-text">Every new family starts with a free meet &amp; greet, so your kids (and you) can get comfortable with me before the first booking.</p>
+          <ol class="steps">
+            <li><h3>Request a meet &amp; greet</h3><p>Tell me about your family and pick a few times that work.</p></li>
+            <li><h3>We meet</h3><p>A relaxed visit to chat routines, needs and get to know each other.</p></li>
+            <li><h3>Book your first sit</h3><p>Once we're a fit, you'll get access to my calendar to book anytime.</p></li>
+          </ol>
+        </div>
+        <form class="js-form" data-subject="New family: meet & greet request">
+          <h3>Meet &amp; greet request</h3>
+          <div class="row">
+            <div><label for="n-name">Your name</label><input id="n-name" name="Name" required></div>
+            <div><label for="n-email">Email</label><input id="n-email" name="email" type="email" required></div>
+          </div>
+          <div class="row">
+            <div><label for="n-phone">Phone</label><input id="n-phone" name="Phone" type="tel"></div>
+            <div><label for="n-service">Interested in</label>
+              <select id="n-service" name="Service"><option>Babysitting</option><option>Mobile nanny</option><option>Wedding / event sitting</option><option>Not sure yet</option></select></div>
+          </div>
+          <label for="n-kids">Kids &amp; ages</label>
+          <input id="n-kids" name="Kids and ages" placeholder="e.g. 2 kids, ages 3 and 6" required>
+          <div class="row">
+            <div><label for="n-date">Preferred date</label><input id="n-date" name="Preferred meet date" type="date" required></div>
+            <div><label for="n-time">Preferred time</label>
+              <select id="n-time" name="Preferred meet time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Flexible</option></select></div>
+          </div>
+          <label for="n-msg">Anything I should know?</label>
+          <textarea id="n-msg" name="Message" placeholder="Neighbourhood, routines, allergies, event details..."></textarea>
+          <button class="btn" type="submit">Request meet &amp; greet</button>
+          <p class="form-note">I'll reply within a day to confirm a time.</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- CURRENT FAMILIES -->
+    <div class="panel" id="panel-current">
+      <div class="book-grid">
+        <div class="cal-card">
+          <h3>My availability</h3>
+          <p class="legend">Booked times show as busy. Anything open is fair game!</p>
+          <div class="cal-frame" id="cal-frame">
+            <div class="cal-empty"><div><div class="script">coming soon</div>Calendar is being set up. DM me on Instagram for availability in the meantime.</div></div>
+          </div>
+        </div>
+        <form class="js-form" data-subject="Current family: booking request">
+          <h3>Booking request</h3>
+          <div class="row">
+            <div><label for="c-name">Your name</label><input id="c-name" name="Name" required></div>
+            <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required></div>
+          </div>
+          <div class="row3">
+            <div><label for="c-date">Date</label><input id="c-date" name="Date" type="date" required></div>
+            <div><label for="c-start">Start</label><input id="c-start" name="Start time" type="time" required></div>
+            <div><label for="c-end">End</label><input id="c-end" name="End time" type="time" required></div>
+          </div>
+          <div class="row">
+            <div><label for="c-service">Type</label>
+              <select id="c-service" name="Service"><option>Babysitting</option><option>Mobile nanny</option><option>Wedding / event</option></select></div>
+            <div><label for="c-kids">How many kids?</label><input id="c-kids" name="Number of kids" type="number" min="1" value="1"></div>
+          </div>
+          <label for="c-where">Location</label>
+          <input id="c-where" name="Location" placeholder="Your home, venue, hotel...">
+          <label for="c-msg">Notes</label>
+          <textarea id="c-msg" name="Notes" placeholder="Anything new since last time?"></textarea>
+          <button class="btn" type="submit">Request booking</button>
+          <p class="form-note">Bookings are confirmed once I reply. Thank you! 🤍</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="dm reveal">
+  <span class="script">say hello</span>
+  <p>Prefer to chat first? Send me a DM on Instagram. I'd love to hear from you.</p>
+  <a class="btn" href="https://instagram.com/childcarebyjeanine" target="_blank" rel="noopener">DM @childcarebyjeanine</a>
+</div>
+
+<footer>
+  <img src="logo.png" alt="Childcare by Jeanine">
+  <div class="socials">
+    <a href="https://instagram.com/childcarebyjeanine" target="_blank" rel="noopener" aria-label="Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6F8466" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#6F8466" stroke="none"/></svg></a>
+    <a href="https://www.threads.net/@childcarebyjeanine" target="_blank" rel="noopener" aria-label="Threads"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6F8466" stroke-width="2" stroke-linecap="round"><path d="M16.5 11.2c-.3-2.6-2-3.9-4.3-3.9-2 0-3.4 1-3.9 2.5"/><path d="M8.6 14.6c.3 1.5 1.6 2.4 3.3 2.3 2.2-.1 3.3-1.6 3.3-3.5 0-1.6-1.4-2.3-3.2-2.3-1.6 0-3 .7-3.4 1.9"/><path d="M19 8.5C17.8 5 15.2 3 12 3 7 3 4 6.5 4 12s3 9 8 9c3.3 0 5.8-1.6 6.7-4.6.7-2.3-.4-4.6-2.7-5.4"/></svg></a>
+  </div>
+  <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
+</footer>
+
+<script>
+/* ============================================================
+   EDIT HERE: the only settings you need to change
+   ============================================================ */
+const SETTINGS = {
+  // Where booking & meet-and-greet requests get emailed (via FormSubmit, free).
+  // First submission sends Jeanine a one-time "Activate" email. Click it once.
+  email: "REPLACE_WITH_HER_EMAIL@example.com",
+
+  // Her public Google Calendar ID (Settings > calendar > "Integrate calendar" > Calendar ID).
+  // Leave "" to show the "coming soon" message.
+  googleCalendarId: "",
+
+  // Full link to her Google Form for feedback
+  feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeUGqG7ST6JD31BtvKxHqiUa1fO4LeY-PdTTr_qBMqXA1Qk3g/viewform",
+
+  // Testimonials: paste real ones from her feedback form here.
+  testimonials: [
+    { text: "Selfishly, I almost don't want to leave Jeanine a review because she's so amazing that I want to keep her my little secret so she always has availability for us! That said, she truly deserves all the praise. I find it really hard to trust anyone with my son, but I completely trust Jeanine with him. She's so attentive and caring, and I never have to worry when he's with her. I know she's genuinely paying attention to him, keeping him safe, and making sure he's happy. It's also really sweet to see how much my son loves her. If he hasn't seen her in a while, he'll ask for her and wants to know when she's coming back. That alone says so much to me. He's so comfortable with her; there's nothing better than knowing your child is with someone you trust and that they genuinely love spending time with too. We feel very lucky to have found Jeanine!", name: "A.S.", detail: "Babysitting" },
+    { text: "Hey Jeanine, just want to let you know you did an amazing job running around chasing Jordan, and this being the second time, not only did I notice but everyone was talking about how amazing you were and that you are the best nanny ever. Thank you for your amazing work as a nanny and we would love to have you as a nanny again in the future. You are soooo good at doing this. Unbelievably so good. We have tried with other nannies who were very unexperienced and only happy and feel safe to have Jordan with you. Thank you so much for everything. Stay blessed 😃🙏", name: "@rrandyrana", detail: "Wedding & events" },
+    { text: "We had the absolute pleasure of hiring Jeanine to care for our baby girl, Aspen, and our sweet pup, Noya, in the summer! Both my husband and I were playing in a grass volleyball tournament and wanted to bring Aspen and Noya along. The only thing that we had to figure out was who would watch them while we played. That's where Jeanine came in! She is an absolute gem. We could tell immediately that she was so caring and kind. We knew that both Aspen and Noya would be in great hands while we played. Jeanine came prepared to be outdoors and brought along everything she thought Aspen and Noya would need to stay cool and covered from the sun. Both Aspen and Noya loved being with Jeanine! 10/10 would 1000% recommend her for any babysitting needs! 💗", name: "Anna NV", detail: "Mobile nanny" },
+  ],
+};
+/* ============================================================ */
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+document.getElementById('feedback-link').href = SETTINGS.feedbackFormUrl;
+
+// Testimonials
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('quotes').innerHTML = SETTINGS.testimonials.map(t => `
+  <div class="quote reveal">
+    ${t.placeholder ? '<div><span class="pending">Placeholder</span></div>' : ''}
+    <div class="stars">★★★★★</div>
+    <p>${esc(t.text)}</p>
+    <hr>
+    <div class="who">${esc(t.name)}<span>${esc(t.detail || '')}</span></div>
+  </div>`).join('');
+
+// Calendar
+if (SETTINGS.googleCalendarId) {
+  const src = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(SETTINGS.googleCalendarId) +
+    '&ctz=America%2FVancouver&mode=MONTH&showTitle=0&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23FFF8F6&color=%236F8466';
+  document.getElementById('cal-frame').innerHTML = `<iframe src="${src}" title="Jeanine's availability" loading="lazy"></iframe>`;
+}
+
+// Tabs
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.setAttribute('aria-selected', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t.dataset.panel));
+}));
+if (location.hash === '#book-current') document.querySelector('[data-panel="current"]').click();
+
+// Forms (sent with FormSubmit's AJAX endpoint so parents stay on the page)
+document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = f.querySelector('button[type=submit]');
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Sending...';
+  const data = Object.fromEntries(new FormData(f));
+  data._subject = f.dataset.subject;
+  data._template = 'table';
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/' + SETTINGS.email, {
+      method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(data)
+    });
+    if (!r.ok) throw 0;
+    f.innerHTML = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you within a day. 🤍</p></div>';
+  } catch {
+    btn.disabled = false; btn.textContent = label;
+    alert('Sorry, that didn\'t send. Please DM @childcarebyjeanine on Instagram.');
+  }
+}));
+
+// Reveal on scroll
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
