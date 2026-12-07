@@ -70,6 +70,109 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
   }
 });
 
+// Custom dropdowns (replace the browser's default option list)
+(() => {
+  let uid = 0;
+  document.querySelectorAll('.js-form select').forEach(sel => {
+    const id = sel.id || 'cs' + (++uid);
+    const required = sel.required;
+    sel.required = false;
+    if (required) sel.dataset.required = '';
+    sel.classList.add('cs-native');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'cs-wrap';
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cs-btn';
+    btn.id = id + '-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    const label = document.querySelector(`label[for="${sel.id}"]`);
+    if (label) { label.htmlFor = btn.id; label.id = label.id || id + '-label'; btn.setAttribute('aria-labelledby', label.id + ' ' + btn.id); }
+
+    const list = document.createElement('ul');
+    list.className = 'cs-list';
+    list.setAttribute('role', 'listbox');
+    list.tabIndex = -1;
+    if (label) list.setAttribute('aria-labelledby', label.id);
+    const opts = [...sel.options].filter(o => o.value !== '');
+    list.innerHTML = opts.map((o, i) => `<li class="cs-opt" role="option" id="${id}-o${i}" data-i="${i}" aria-selected="false">${o.text}</li>`).join('');
+    wrap.append(btn, list);
+    const items = [...list.children];
+    let active = -1;
+
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex];
+      const empty = !o || o.value === '';
+      btn.textContent = empty ? (sel.options[0]?.text || 'Select') : o.text;
+      btn.classList.toggle('placeholder', empty);
+      items.forEach((li, i) => li.setAttribute('aria-selected', String(!empty && opts[i] === o)));
+    };
+    const setActive = i => {
+      active = Math.max(0, Math.min(items.length - 1, i));
+      items.forEach((li, k) => li.classList.toggle('active', k === active));
+      list.setAttribute('aria-activedescendant', items[active].id);
+      const li = items[active];
+      if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop - 6;
+      else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight + 6;
+    };
+    const open = () => {
+      document.querySelectorAll('.cs-wrap.open').forEach(w => w !== wrap && w.dispatchEvent(new Event('cs-close')));
+      wrap.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      const cur = opts.indexOf(sel.options[sel.selectedIndex]);
+      list.scrollTop = 0;
+      setActive(cur >= 0 ? cur : 0);
+      list.focus({preventScroll: true});
+    };
+    const close = refocus => {
+      if (!wrap.classList.contains('open')) return;
+      wrap.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus({preventScroll: true});
+    };
+    const choose = i => {
+      sel.value = opts[i].value;
+      sel.dispatchEvent(new Event('change', {bubbles: true}));
+      btn.classList.remove('invalid');
+      sync();
+      close(true);
+    };
+
+    wrap.addEventListener('cs-close', () => close(false));
+    btn.addEventListener('click', () => wrap.classList.contains('open') ? close(true) : open());
+    btn.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+    list.addEventListener('mousemove', e => { const li = e.target.closest('.cs-opt'); if (li && +li.dataset.i !== active) setActive(+li.dataset.i); });
+    list.addEventListener('click', e => { const li = e.target.closest('.cs-opt'); if (li) choose(+li.dataset.i); });
+    let typed = '', typedAt = 0;
+    list.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+      else if (e.key === 'End') { e.preventDefault(); setActive(items.length - 1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close(false);
+      else if (e.key.length === 1) {
+        const now = Date.now(); typed = (now - typedAt > 700 ? '' : typed) + e.key.toLowerCase(); typedAt = now;
+        const k = opts.findIndex(o => o.text.toLowerCase().startsWith(typed));
+        if (k >= 0) setActive(k);
+      }
+    });
+    list.addEventListener('focusout', e => { if (!wrap.contains(e.relatedTarget)) close(false); });
+    sync();
+  });
+  document.addEventListener('click', e => {
+    document.querySelectorAll('.cs-wrap.open').forEach(w => { if (!w.contains(e.target)) w.dispatchEvent(new Event('cs-close')); });
+  });
+})();
+
 // Custom date picker
 (() => {
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -194,6 +297,8 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
   e.preventDefault();
   const missing = [...f.querySelectorAll('input.dp[required]')].find(i => !i.value);
   if (missing) { missing.classList.add('invalid'); missing.click(); return; }
+  const emptySel = [...f.querySelectorAll('select[data-required]')].find(s => !s.value);
+  if (emptySel) { const b = emptySel.parentNode.querySelector('.cs-btn'); b.classList.add('invalid'); b.click(); return; }
   const btn = f.querySelector('button[type=submit]');
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Sending...';
