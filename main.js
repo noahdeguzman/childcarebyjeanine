@@ -309,7 +309,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
   const live = !!(SETTINGS.googleApiKey && ids.length);
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
-  const FIRST_START = 6 * 60, LAST_START = 23 * 60 + 30, LAST_END = 26 * 60, STEP = 30;
+  const FIRST_START = 7 * 60, LAST_START = 23 * 60 + 30, LAST_END = 24 * 60 + 30, STEP = 30;  // 7:00 AM first start, 12:30 AM latest end
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const first = new Date(today.getFullYear(), today.getMonth(), 1);
   const maxMonth = new Date(today.getFullYear(), today.getMonth() + 6, 1);
