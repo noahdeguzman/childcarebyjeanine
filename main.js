@@ -8,7 +8,9 @@ const SETTINGS = {
 
   // Her public Google Calendar ID (Settings > calendar > "Integrate calendar" > Calendar ID).
   // Leave "" to show the "coming soon" message.
-  googleCalendarId: "",
+  // You can list more than one: e.g. her childcare calendar AND her personal calendar.
+  // Every calendar listed must be public with "See only free/busy (hide details)".
+  googleCalendarIds: [],
 
   // Full link to her Google Form for feedback
   feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeUGqG7ST6JD31BtvKxHqiUa1fO4LeY-PdTTr_qBMqXA1Qk3g/viewform",
@@ -282,9 +284,11 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
 })();
 
 // Calendar
-if (SETTINGS.googleCalendarId) {
-  const src = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(SETTINGS.googleCalendarId) +
-    '&ctz=America%2FVancouver&mode=MONTH&showTitle=0&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23FFF8F6&color=%236F8466';
+const calIds = (SETTINGS.googleCalendarIds || []).filter(Boolean);
+if (calIds.length) {
+  const src = 'https://calendar.google.com/calendar/embed?' +
+    calIds.map(id => 'src=' + encodeURIComponent(id) + '&color=%236F8466').join('&') +
+    '&ctz=America%2FVancouver&mode=MONTH&showTitle=0&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23FFF8F6';
   document.getElementById('cal-frame').innerHTML = `<iframe src="${src}" title="Jeanine's availability" loading="lazy"></iframe>`;
 }
 
