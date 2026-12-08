@@ -572,7 +572,8 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
       + '&dates=' + f.dataset.calStart + '/' + f.dataset.calEnd + '&ctz=America/Vancouver'
       + '&location=' + encodeURIComponent(data.Location || '')
       + '&details=' + encodeURIComponent('Kids: ' + (data['Number of kids'] || '') + '\nEmail: ' + (data.email || '') + (data.Notes ? '\nNotes: ' + data.Notes : ''));
-    const mail = (subj, body) => 'mailto:' + encodeURIComponent(data.email || '') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    // Opens a ready-to-send Gmail draft in Jeanine's account
+    const mail = (subj, body) => 'https://mail.google.com/mail/?view=cm&fs=1&authuser=' + encodeURIComponent(SETTINGS.email) + '&to=' + encodeURIComponent(data.email || '') + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
     data['✅ 1. Approve: add to my calendar'] = cal;
     data['💌 2. Confirm with the parent'] = mail('You\'re booked! ' + when, `Hi ${first},\n\nYou're all set for ${when}. See you then!\n\nJeanine 🤍\nChildcare by Jeanine`);
     data['❌ Decline politely'] = mail('About your booking request for ' + when, `Hi ${first},\n\nThank you so much for thinking of me! Unfortunately I'm not able to take ${when}. If another day or time works for you, I'd love to help.\n\nJeanine 🤍\nChildcare by Jeanine`);
