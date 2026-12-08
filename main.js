@@ -392,38 +392,33 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       ${!live || error ? '<p class="av-note">Live availability is coming soon. Pick any time and I\'ll confirm.</p>' : ''}`;
   };
 
-  const GROUPS = [['Morning', 6 * 60, 12 * 60], ['Afternoon', 12 * 60, 17 * 60], ['Evening', 17 * 60, 21 * 60], ['Night', 21 * 60, LAST_END + 1]];
-  let tab = {start: null, end: null};
-  const chip = (t, extra, on, off) => `<button type="button" class="tchip${on ? ' on' : ''}" data-t="${t}" ${off ? 'disabled aria-disabled="true"' : ''}>${label(t)}${extra ? `<small>${extra}</small>` : ''}</button>`;
-  const picker = (kind, all, ok, chosen, extraFn) => {
-    const groups = GROUPS.map(([name, a, b]) => ({name, slots: all.filter(t => t >= a && t < b)})).filter(g => g.slots.length);
-    let cur = tab[kind];
-    if (!groups.some(g => g.name === cur)) cur = (groups.find(g => chosen !== null && g.slots.includes(chosen)) || groups.find(g => g.slots.some(t => ok.has(t))) || groups[0]).name;
-    tab[kind] = cur;
-    const seg = `<div class="tseg" role="tablist" data-kind="${kind}">` + groups.map(g => {
-      const n = g.slots.filter(t => ok.has(t)).length;
-      return `<button type="button" role="tab" data-tab="${g.name}" aria-selected="${g.name === cur}" ${n ? '' : 'class="empty"'}>${g.name}</button>`;
-    }).join('') + '</div>';
-    const g = groups.find(x => x.name === cur);
-    return seg + `<div class="chips" data-kind="${kind}">${g.slots.map(t => chip(t, extraFn ? extraFn(t) : '', t === chosen, !ok.has(t))).join('')}</div>`;
-  };
+  // Round-trip style: tap a start time, then an end time; the range in between is highlighted
+  const ALL = []; for (let t = FIRST_START; t <= LAST_END; t += STEP) ALL.push(t);
+  const canStart = (bm, t, okStarts) => okStarts.has(t);
+  const canEnd = (bm, t) => start !== null && end === null && t > start && isFree(bm, start, t);
 
   const renderTimes = () => {
     if (!selected) { times.classList.remove('show'); return; }
     const bm = busyMins(busyFor(), selected);
-    const allStarts = []; for (let t = FIRST_START; t <= LAST_START; t += STEP) allStarts.push(t);
-    const sOk = new Set(startOptions(bm, selected));
+    const okStarts = new Set(startOptions(bm, selected));
     const nice = selected.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'});
+    let status;
+    if (start === null) status = '<span>Tap your <b>start</b> time</span>';
+    else if (end === null) status = `<span><b>${label(start)}</b> → tap your <b>end</b> time</span><button type="button" data-act="reset">Reset</button>`;
+    else status = `<span><b>${label(start)} → ${label(end)}</b> · ${dur(end - start)}</span><button type="button" data-act="reset">Reset</button>`;
     let html = `<h4>${nice}</h4>`;
-    if (!sOk.size) html += `<div class="none-left">This day is fully booked. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
-    if (start === null) {
-      html += `<div class="step-label"><span>1. Choose a start time</span></div>` + picker('start', allStarts, sOk, null);
-    } else {
-      const allEnds = []; for (let t = start + STEP; t <= LAST_END; t += STEP) allEnds.push(t);
-      const eOk = new Set(endOptions(bm, start));
-      html += `<div class="step-label"><span>Start: <b style="color:var(--ink)">${label(start)}</b></span><button type="button" data-act="restart">Change</button></div>`;
-      html += `<div class="step-label"><span>2. Choose an end time</span></div>` + picker('end', allEnds, eOk, end, t => eOk.has(t) ? dur(t - start) : '');
-    }
+    if (!okStarts.size) html += `<div class="none-left">This day is fully booked. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
+    html += `<div class="step-label range-status">${status}</div><div class="chips range${end !== null ? ' done' : ''}" data-kind="range">`;
+    ALL.forEach(t => {
+      const isStart = t === start, isEnd = t === end;
+      const inRange = start !== null && end !== null && t > start && t < end;
+      const enabled = canStart(bm, t, okStarts) || canEnd(bm, t) || isStart || isEnd || inRange;
+      const busy = t < LAST_END ? !isFree(bm, t, t + STEP) : !isFree(bm, t - STEP, t);
+      const cls = ['tchip', (isStart || isEnd) && 'edge', isStart && 'is-start', isEnd && 'is-end', inRange && 'mid', t >= 24 * 60 && 'late', !enabled && busy && 'busy'].filter(Boolean).join(' ');
+      const aria = label(t) + (isStart ? ', start' : isEnd ? ', end' : '') + (!enabled ? (busy ? ', booked' : ', unavailable') : '');
+      html += `<button type="button" class="${cls}" data-t="${t}" ${enabled ? '' : 'disabled'} aria-label="${aria}" aria-pressed="${isStart || isEnd}">${label(t).replace(/ (AM|PM)$/, '<small class="ap">$1</small>')}</button>`;
+    });
+    html += '</div>';
     times.innerHTML = html;
     times.classList.add('show');
   };
@@ -444,23 +439,37 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.nav) { view = new Date(view.getFullYear(), view.getMonth() + +b.dataset.nav, 1); render(); }
     else if (b.dataset.day) {
-      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day); start = end = null; tab = {start: null, end: null};
+      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day); start = end = null;
       root.querySelectorAll('.av-day').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       renderTimes(); sync();
     }
   });
   times.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.tab) { tab[b.parentNode.dataset.kind] = b.dataset.tab; renderTimes(); return; }
-    if (b.disabled) return;
-    if (b.dataset.act === 'restart') { start = end = null; tab.end = null; renderTimes(); sync(); return; }
-    const kind = b.parentNode.dataset.kind, t = +b.dataset.t;
-    if (kind === 'start') { start = t; end = null; tab.end = null; renderTimes(); sync(); times.querySelector('[data-kind="end"] .tchip')?.focus({preventScroll: true}); }
-    if (kind === 'end') {
-      end = t; renderTimes(); sync();
-      if (window.matchMedia('(max-width:960px)').matches) summary.closest('form').scrollIntoView({behavior: 'smooth', block: 'start'});
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.act === 'reset') { start = end = null; renderTimes(); sync(); return; }
+    if (!b.dataset.t) return;
+    const t = +b.dataset.t, bm = busyMins(busyFor(), selected);
+    const okStarts = new Set(startOptions(bm, selected));
+    if (start !== null && end === null) {
+      if (t === start) start = null;
+      else if (canEnd(bm, t)) end = t;
+      else if (okStarts.has(t)) start = t;
+      else return;
+    } else {
+      if (!okStarts.has(t)) return;
+      start = t; end = null;
     }
+    renderTimes(); sync();
+    times.querySelector(`.tchip[data-t="${t}"]`)?.focus({preventScroll: true});
+    if (end !== null && window.matchMedia('(max-width:960px)').matches) setTimeout(() => summary.closest('form').scrollIntoView({behavior: 'smooth', block: 'start'}), 250);
   });
+  // Hover preview of the range before picking the end time
+  times.addEventListener('mouseover', e => {
+    const b = e.target.closest('.tchip'); if (!b || start === null || end !== null) return;
+    const t = +b.dataset.t, bm = busyMins(busyFor(), selected), ok = canEnd(bm, t);
+    times.querySelectorAll('.tchip').forEach(c => { const v = +c.dataset.t; c.classList.toggle('preview', ok && v > start && v <= t); });
+  });
+  times.addEventListener('mouseleave', () => times.querySelectorAll('.tchip.preview').forEach(c => c.classList.remove('preview')));
   summary.addEventListener('click', e => {
     if (!e.target.closest('.ps-change') && !summary.classList.contains('empty')) return;
     root.closest('.cal-card').scrollIntoView({behavior: 'smooth', block: 'start'});

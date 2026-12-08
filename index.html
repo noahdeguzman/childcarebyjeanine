@@ -252,6 +252,18 @@
   .tchip:hover:not(:disabled){border-color:var(--sage);background:var(--white)}
   .tchip.on{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff}
   .tchip.on small{color:rgba(255,255,255,.8)}
+  .chips.range{grid-template-columns:repeat(6,1fr);gap:6px 0}
+  .chips.range .tchip{border-radius:0;border-color:transparent;background:transparent;margin:0;position:relative}
+  .chips.range .tchip:not(:disabled):not(.edge):not(.mid):not(.preview){background:var(--cream);border-color:var(--blush-2);border-radius:12px;margin:0 3px}
+  .chips.range .tchip:disabled{margin:0 3px;border-radius:12px;border-color:var(--blush-2)}
+  .chips.range .tchip.mid,.chips.range .tchip.preview{background:var(--sage-soft);border-color:var(--sage-soft);color:var(--sage-dark)}
+  .chips.range .tchip.edge{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff;border-radius:999px;z-index:1}
+  .chips.range .tchip{white-space:nowrap;font-size:.8rem;padding:9px 2px 7px}
+  .chips.range .tchip .ap{display:inline;font-size:.62rem;font-weight:700;margin-left:2px;color:inherit;opacity:.75;letter-spacing:.04em}
+  .chips.range .tchip:disabled:not(.busy){text-decoration:none;border-style:solid;color:#CDBFB9;opacity:.7}
+  .chips.range .tchip.busy{text-decoration:line-through}
+  .chips.range .tchip.mid:disabled{color:var(--sage-dark);text-decoration:none;opacity:1}
+  .range-status b{color:var(--ink);font-weight:700}
   .busy-note{font-size:.82rem;color:var(--muted);margin-bottom:4px}
   .busy-note b{font-weight:600;color:var(--ink)}
   .none-left{background:var(--blush);border-radius:14px;padding:10px 14px 8px;font-size:.86rem;color:var(--ink);margin-bottom:4px}
@@ -304,6 +316,8 @@
     .nav-links{display:none}
     nav .logo img{height:46px}
     .chips{grid-template-columns:repeat(4,1fr);gap:5px}
+    .chips.range{grid-template-columns:repeat(5,1fr);gap:5px 0}
+    .chips.range .tchip{font-size:.74rem}
     .tchip{font-size:.76rem;padding:8px 2px 6px}
     .tseg button{font-size:.68rem;letter-spacing:.02em}
     .av-day{min-height:42px}
@@ -477,7 +491,7 @@
       <div class="book-grid">
         <div class="cal-card">
           <h3>My availability</h3>
-          <p class="legend">Pick a day, then choose your start and end time.</p>
+          <p class="legend">Pick a day, then tap your start and end time.</p>
           <div class="av" id="av" aria-live="polite"></div>
           <div class="av-legend">
             <span><i class="dot free"></i>Free</span>
@@ -532,6 +546,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=av3"></script>
+<script src="main.js?v=range2"></script>
 </body>
 </html>
