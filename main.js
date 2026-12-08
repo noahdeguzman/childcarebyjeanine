@@ -337,6 +337,17 @@ document.querySelectorAll('.js-form').forEach(f => {
   f.addEventListener('change', e => clearErr(e.target));
 });
 
+// Required-field stars
+document.querySelectorAll('.js-form').forEach(f => {
+  f.querySelectorAll('input[required], textarea[required], select[data-required]').forEach(el => {
+    const id = el.tagName === 'SELECT' ? el.id + '-btn' : el.id;
+    const label = f.querySelector(`label[for="${id}"]`);
+    if (label && !label.querySelector('.req')) label.insertAdjacentHTML('beforeend', '<span class="req" aria-hidden="true">*</span>');
+  });
+  const h = f.querySelector('h3');
+  if (h) h.insertAdjacentHTML('afterend', '<p class="req-note"><span class="req" style="margin:0 3px 0 0">*</span>Required</p>');
+});
+
 // Forms (sent with FormSubmit's AJAX endpoint so parents stay on the page)
 document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
