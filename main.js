@@ -577,7 +577,7 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
     data['❌ Decline politely'] = mail('About your booking request for ' + when, `Hi ${first},\n\nThank you so much for thinking of me! Unfortunately I'm not able to take ${when}. If another day or time works for you, I'd love to help.\n\nJeanine 🤍\nChildcare by Jeanine`);
   }
   data._template = 'table';
-  const thanks = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you within a day. 🤍</p></div>';
+  const thanks = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you <span style="white-space:nowrap">within a day 🤍</span></p></div>';
   const showNote = (html, kind) => {
     let n = f.querySelector('.send-note');
     if (!n) { n = document.createElement('div'); n.className = 'send-note'; n.setAttribute('role', 'alert'); btn.after(n); }
