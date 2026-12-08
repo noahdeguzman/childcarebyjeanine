@@ -573,18 +573,15 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
     const when = f.dataset.when || data.Date;
     const first = (data.Name || '').split(' ')[0] || 'there';
     data._subject = '🗓️ New booking request: ' + (data.Name || '') + ' · ' + when;
-    // One-tap actions for Jeanine
-    const cal = 'https://calendar.google.com/calendar/r/eventedit?'
-      + 'src=' + encodeURIComponent((SETTINGS.googleCalendarIds || [])[0] || '')
-      + '&text=' + encodeURIComponent('👶 ' + (data.Service || 'Sit') + ': ' + (data.Name || '') + ' · Childcare by Jeanine')
-      + '&add=' + encodeURIComponent(data.email || '')
-      + '&dates=' + f.dataset.calStart + '/' + f.dataset.calEnd + '&ctz=America/Vancouver'
-      + '&location=' + encodeURIComponent(data.Location || '')
-      + '&details=' + encodeURIComponent('Kids: ' + (data['Number of kids'] || '') + '\nEmail: ' + (data.email || '') + (data.Notes ? '\nNotes: ' + data.Notes : '') + '\n\nChildcare by Jeanine 🤍 childcarebyjeanine.ca');
-    // Opens a ready-to-send Gmail draft in Jeanine's account
-    const mail = (subj, body) => 'https://mail.google.com/mail/?view=cm&fs=1&authuser=' + encodeURIComponent(SETTINGS.email) + '&to=' + encodeURIComponent(data.email || '') + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
-    data['✅ Approve: add to my calendar'] = cal;
-    data['❌ Decline politely'] = mail('About your booking request for ' + when, `Hi ${first},\n\nThank you so much for thinking of me! Unfortunately I'm not able to take ${when}. If another day or time works for you, I'd love to help.\n\nJeanine 🤍\nChildcare by Jeanine`);
+    // One short link to a branded review page with Approve / Decline buttons
+    const payload = JSON.stringify({n: data.Name, m: data.email, s: f.dataset.calStart, e: f.dataset.calEnd, t: data.Service, k: data['Number of kids'], l: data.Location, o: data.Notes || undefined});
+    let code;
+    try {
+      const stream = new Blob([payload]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      code = new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch { code = new TextEncoder().encode(payload); }
+    const b64 = btoa(String.fromCharCode(...code)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    data['👉 Approve or decline'] = location.origin + '/review/#' + b64;
   }
   data._template = 'table';
   const thanks = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you <span style="white-space:nowrap">within a day 🤍</span></p></div>';
