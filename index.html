@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://formsubmit.co; frame-src https://calendar.google.com; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://formsubmit.co https://www.googleapis.com; frame-src 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Childcare by Jeanine | Babysitting, mobile nanny &amp; wedding sitter</title>
@@ -213,10 +213,37 @@
   .cal-card{background:var(--white);border-radius:var(--radius);padding:24px;border:1.5px solid var(--blush-2)}
   .cal-card h3{text-transform:uppercase;letter-spacing:.16em;font-size:1rem;margin:6px 6px 4px}
   .cal-card .legend{color:var(--muted);font-size:.9rem;margin:0 6px 16px;font-weight:300}
-  .cal-frame{border-radius:20px;overflow:hidden;background:var(--cream);aspect-ratio:4/3.4}
-  .cal-frame iframe{width:100%;height:100%;border:0}
-  .cal-empty{height:100%;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
-  .cal-empty .script{font-size:3.4rem;margin-bottom:8px}
+  .av{position:relative;transition:opacity .2s}
+  .av.loading{opacity:.55}
+  .av-head{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 10px}
+  .av-title{display:flex;align-items:baseline;gap:8px}
+  .av-month{font-family:'Sacramento',cursive;font-size:2.6rem;line-height:1;color:var(--sage-dark)}
+  .av-year{font-size:.78rem;letter-spacing:.2em;font-weight:600;color:var(--muted)}
+  .av-nav{display:flex;gap:6px}
+  .av-nav button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--blush-2);background:var(--cream);color:var(--sage-dark);cursor:pointer;display:grid;place-items:center;transition:background .15s}
+  .av-nav button:hover:not(:disabled){background:var(--blush)}
+  .av-nav button:disabled{opacity:.3;cursor:default}
+  .av-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .av-dow{font-size:.68rem;letter-spacing:.14em;font-weight:700;color:var(--muted);padding:6px 0 6px;text-transform:uppercase}
+  .av-day{border:none;background:transparent;border-radius:16px;font:inherit;font-size:.98rem;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 0 8px;min-height:54px;transition:background .15s}
+  .av-day:hover:not(:disabled){background:var(--blush)}
+  .av-day:focus-visible{outline:2px solid var(--sage);outline-offset:1px}
+  .av-day.today .n{box-shadow:0 0 0 1.5px var(--sage);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;padding-top:2px;margin:-4px 0 -3px}
+  .av-day.sel{background:var(--sage-soft)}
+  .av-day:disabled{color:#D3C7C2;cursor:default}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:transparent}
+  .dot.free{background:#8DBF8A}
+  .dot.some{background:#F2C94C}
+  .dot.full{background:#E07A7A}
+  .av-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:14px 0 4px;font-size:.82rem;color:var(--muted)}
+  .av-legend span{display:inline-flex;align-items:center;gap:7px}
+  .av-detail{margin-top:14px;border-top:1.5px dashed var(--blush-2);padding:16px 6px 4px;display:none}
+  .av-detail.show{display:block;animation:fade .3s ease}
+  .av-detail h4{font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .slots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .slot{background:var(--blush);border-radius:999px;padding:8px 14px 6px;font-size:.88rem;font-weight:600}
+  .slot.free-all{background:var(--mint);color:var(--sage-dark)}
+  .av-note{text-align:center;color:var(--muted);font-size:.9rem;padding:8px 10px 0}
 
   /* Contact strip */
   .dm{background:var(--sage-soft);border-radius:48px;margin:0 16px;text-align:center;padding:80px 24px}
@@ -422,10 +449,14 @@
       <div class="book-grid">
         <div class="cal-card">
           <h3>My availability</h3>
-          <p class="legend">Booked times show as busy. Anything open is fair game!</p>
-          <div class="cal-frame" id="cal-frame">
-            <div class="cal-empty"><div><div class="script">coming soon</div>Calendar is being set up. DM me on Instagram for availability in the meantime.</div></div>
+          <p class="legend">Tap a day to see when I'm already booked.</p>
+          <div class="av" id="av" aria-live="polite"></div>
+          <div class="av-legend">
+            <span><i class="dot free"></i>Free</span>
+            <span><i class="dot some"></i>Partly booked</span>
+            <span><i class="dot full"></i>Fully booked</span>
           </div>
+          <div class="av-detail" id="av-detail"></div>
         </div>
         <form class="js-form" data-subject="Current family: booking request" novalidate>
           <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
@@ -472,6 +503,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=cal3"></script>
+<script src="main.js?v=av1"></script>
 </body>
 </html>

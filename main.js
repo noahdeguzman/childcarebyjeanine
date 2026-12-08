@@ -10,6 +10,13 @@ const SETTINGS = {
   // Leave "" to show the "coming soon" message.
   // You can list more than one: e.g. her childcare calendar AND her personal calendar.
   // Every calendar listed must be public with "See only free/busy (hide details)".
+  // Free Google API key (Calendar API only, restricted to childcarebyjeanine.ca). Leave "" until set up.
+  googleApiKey: "",
+
+  // Her bookable hours, used to decide "partly" vs "fully" booked (24h clock; 26 = 2 AM next day).
+  workdayStart: 7,
+  workdayEnd: 24,
+
   googleCalendarIds: [
     "bf46d250622f878d42e6c511be01f01820d72791efa7fe7381367463edbdd150@group.calendar.google.com", // childcare
     "56332dbeae14f7361f87545bf68056c66261f3a5201e005c6394a30c69af852d@group.calendar.google.com", // personal
@@ -266,6 +273,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       pop.querySelector('.dp-day[tabindex="0"]')?.focus();
     };
 
+    input.dpSet = date => { selected = date; input.value = fmt(date); input.classList.remove('invalid'); input.dispatchEvent(new Event('change', {bubbles: true})); };
     input.addEventListener('click', () => pop.classList.contains('open') ? close() : open());
     input.addEventListener('keydown', e => { if (['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); open(); } });
     pop.addEventListener('click', e => {
@@ -288,13 +296,127 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
 })();
 
 // Calendar
-const calIds = (SETTINGS.googleCalendarIds || []).filter(Boolean);
-if (calIds.length) {
-  const src = 'https://calendar.google.com/calendar/embed?' +
-    calIds.map(id => 'src=' + encodeURIComponent(id) + '&color=%236F8466').join('&') +
-    '&ctz=America%2FVancouver&mode=MONTH&showTitle=0&showPrint=0&showTabs=1&showCalendars=0&showTz=0&bgcolor=%23FFF8F6';
-  document.getElementById('cal-frame').innerHTML = `<iframe src="${src}" title="Jeanine's availability" loading="lazy"></iframe>`;
-}
+// Availability calendar (custom, reads free/busy only)
+(() => {
+  const root = document.getElementById('av'), detail = document.getElementById('av-detail');
+  if (!root) return;
+  const ids = (SETTINGS.googleCalendarIds || []).filter(Boolean);
+  const live = !!(SETTINGS.googleApiKey && ids.length);
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const first = new Date(today.getFullYear(), today.getMonth(), 1);
+  const maxMonth = new Date(today.getFullYear(), today.getMonth() + 6, 1);
+  const cache = {};
+  let view = new Date(first), selected = null, error = false;
+  const icon = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const key = d => d.getFullYear() + '-' + d.getMonth();
+  const tfmt = d => d.toLocaleTimeString('en-CA', {hour: 'numeric', minute: '2-digit'}).replace(/\./g, '').toUpperCase();
+
+  const fetchMonth = async month => {
+    const k = key(month);
+    if (cache[k]) return cache[k];
+    const timeMin = new Date(month.getFullYear(), month.getMonth(), 1);
+    const timeMax = new Date(month.getFullYear(), month.getMonth() + 1, 1, 3);
+    const r = await fetch('https://www.googleapis.com/calendar/v3/freeBusy?key=' + encodeURIComponent(SETTINGS.googleApiKey), {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({timeMin: timeMin.toISOString(), timeMax: timeMax.toISOString(), items: ids.map(id => ({id}))})
+    });
+    if (!r.ok) throw new Error('freebusy ' + r.status);
+    const data = await r.json();
+    const all = [];
+    Object.values(data.calendars || {}).forEach(c => (c.busy || []).forEach(b => all.push([new Date(b.start), new Date(b.end)])));
+    all.sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    all.forEach(iv => { const last = merged[merged.length - 1]; if (last && iv[0] <= last[1]) last[1] = new Date(Math.max(last[1], iv[1])); else merged.push(iv); });
+    return (cache[k] = merged);
+  };
+
+  // Busy blocks that touch a given day's bookable window
+  const dayInfo = (busy, day) => {
+    const ws = new Date(day); ws.setHours(SETTINGS.workdayStart, 0, 0, 0);
+    const we = new Date(day); we.setHours(0, 0, 0, 0); we.setTime(we.getTime() + SETTINGS.workdayEnd * 3600e3);
+    const dayStart = new Date(day), dayEnd = new Date(day.getTime() + 24 * 3600e3);
+    let covered = 0; const slots = [];
+    busy.forEach(([s, e]) => {
+      if (e <= dayStart || s >= dayEnd) return;
+      const a = new Date(Math.max(s, ws)), b = new Date(Math.min(e, we));
+      if (b > a) covered += b - a;
+      slots.push([new Date(Math.max(s, dayStart)), new Date(Math.min(e, dayEnd)), s <= dayStart && e >= dayEnd]);
+    });
+    const ratio = covered / (we - ws);
+    const status = ratio >= 0.85 ? 'full' : slots.length ? 'some' : 'free';
+    return {status, slots};
+  };
+
+  const render = async () => {
+    const y = view.getFullYear(), m = view.getMonth();
+    let busy = null;
+    if (live && !error) {
+      root.classList.add('loading');
+      try { busy = await fetchMonth(view); } catch (e) { error = true; console.warn(e); }
+      root.classList.remove('loading');
+    }
+    const startDow = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    let cells = DOW.map(d => `<div class="av-dow">${d}</div>`).join('');
+    for (let i = 0; i < startDow; i++) cells += '<div></div>';
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(y, m, d), past = date < today;
+      const st = busy && !past ? dayInfo(busy, date).status : '';
+      const label = date.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'}) + (st ? ', ' + {free: 'free', some: 'partly booked', full: 'fully booked'}[st] : '');
+      const cls = ['av-day', date.getTime() === today.getTime() && 'today', selected && date.getTime() === selected.getTime() && 'sel'].filter(Boolean).join(' ');
+      cells += `<button type="button" class="${cls}" data-day="${d}" ${past ? 'disabled' : ''} aria-label="${label}"><span class="n">${d}</span><i class="dot ${st}"></i></button>`;
+    }
+    root.innerHTML = `
+      <div class="av-head">
+        <div class="av-title"><span class="av-month">${MONTHS[m].toLowerCase()}</span><span class="av-year">${y}</span></div>
+        <div class="av-nav">
+          <button type="button" data-nav="-1" aria-label="Previous month" ${view <= first ? 'disabled' : ''}>${icon('m15 18-6-6 6-6')}</button>
+          <button type="button" data-nav="1" aria-label="Next month" ${view >= maxMonth ? 'disabled' : ''}>${icon('m9 18 6-6-6-6')}</button>
+        </div>
+      </div>
+      <div class="av-grid">${cells}</div>
+      ${!live || error ? '<p class="av-note">Live availability is coming soon. Send a request or DM me on Instagram and I\'ll confirm.</p>' : ''}`;
+    if (selected && selected.getMonth() === m && selected.getFullYear() === y) showDetail(busy);
+  };
+
+  const showDetail = busy => {
+    if (!selected) return;
+    const nice = selected.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'});
+    let body = '';
+    if (busy) {
+      const {status, slots} = dayInfo(busy, selected);
+      body = slots.length
+        ? '<p style="font-size:.85rem;color:var(--muted);margin-bottom:8px">Already booked:</p><div class="slots">' + slots.map(([a, b, allDay]) => `<span class="slot">${allDay ? 'All day' : tfmt(a) + ' – ' + tfmt(b)}</span>`).join('') + '</div>'
+        : '<div class="slots"><span class="slot free-all">Free all day 🌿</span></div>';
+      body = `<h4><i class="dot ${status}"></i>${nice}</h4>` + body + (status === 'full' ? '<p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">This day is full, but feel free to ask. Plans sometimes change!</p>' : '');
+    } else {
+      body = `<h4>${nice}</h4>`;
+    }
+    body += '<button type="button" class="btn small" id="av-book">Request this day</button>';
+    detail.innerHTML = body;
+    detail.classList.add('show');
+  };
+
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.nav) { view = new Date(view.getFullYear(), view.getMonth() + +b.dataset.nav, 1); render(); }
+    else if (b.dataset.day) {
+      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day);
+      root.querySelectorAll('.av-day.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+      showDetail(live && !error ? cache[key(view)] : null);
+    }
+  });
+  detail.addEventListener('click', e => {
+    if (e.target.id !== 'av-book' || !selected) return;
+    const input = document.getElementById('c-date');
+    if (input && input.dpSet) input.dpSet(new Date(selected));
+    document.getElementById('c-start-btn')?.focus({preventScroll: true});
+    input?.closest('form')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  render();
+})();
+
 
 // Tabs
 const tabs = document.querySelectorAll('.tab');
