@@ -392,28 +392,37 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       ${!live || error ? '<p class="av-note">Live availability is coming soon. Pick any time and I\'ll confirm.</p>' : ''}`;
   };
 
-  const chip = (t, extra, on) => `<button type="button" class="tchip${on ? ' on' : ''}" data-t="${t}">${label(t)}${extra ? `<small>${extra}</small>` : ''}</button>`;
-  const grouped = opts => {
-    const groups = [['Morning', t => t < 12 * 60], ['Afternoon', t => t >= 12 * 60 && t < 17 * 60], ['Evening', t => t >= 17 * 60 && t < 21 * 60], ['Night', t => t >= 21 * 60]];
-    return groups.map(([name, f]) => { const g = opts.filter(f); return g.length ? `<div class="tgroup">${name}</div><div class="chips" data-kind="start">${g.map(t => chip(t, '', t === start)).join('')}</div>` : ''; }).join('');
+  const GROUPS = [['Morning', 6 * 60, 12 * 60], ['Afternoon', 12 * 60, 17 * 60], ['Evening', 17 * 60, 21 * 60], ['Night', 21 * 60, LAST_END + 1]];
+  let tab = {start: null, end: null};
+  const chip = (t, extra, on, off) => `<button type="button" class="tchip${on ? ' on' : ''}" data-t="${t}" ${off ? 'disabled aria-disabled="true"' : ''}>${label(t)}${extra ? `<small>${extra}</small>` : ''}</button>`;
+  const picker = (kind, all, ok, chosen, extraFn) => {
+    const groups = GROUPS.map(([name, a, b]) => ({name, slots: all.filter(t => t >= a && t < b)})).filter(g => g.slots.length);
+    let cur = tab[kind];
+    if (!groups.some(g => g.name === cur)) cur = (groups.find(g => chosen !== null && g.slots.includes(chosen)) || groups.find(g => g.slots.some(t => ok.has(t))) || groups[0]).name;
+    tab[kind] = cur;
+    const seg = `<div class="tseg" role="tablist" data-kind="${kind}">` + groups.map(g => {
+      const n = g.slots.filter(t => ok.has(t)).length;
+      return `<button type="button" role="tab" data-tab="${g.name}" aria-selected="${g.name === cur}" ${n ? '' : 'class="empty"'}>${g.name}</button>`;
+    }).join('') + '</div>';
+    const g = groups.find(x => x.name === cur);
+    return seg + `<div class="chips" data-kind="${kind}">${g.slots.map(t => chip(t, extraFn ? extraFn(t) : '', t === chosen, !ok.has(t))).join('')}</div>`;
   };
 
   const renderTimes = () => {
     if (!selected) { times.classList.remove('show'); return; }
     const bm = busyMins(busyFor(), selected);
-    const sOpts = startOptions(bm, selected);
+    const allStarts = []; for (let t = FIRST_START; t <= LAST_START; t += STEP) allStarts.push(t);
+    const sOk = new Set(startOptions(bm, selected));
     const nice = selected.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'});
-    const booked = bm.filter(([s, e]) => e > FIRST_START && s < LAST_END).map(([s, e]) => `<b>${s <= 0 && e >= 24 * 60 ? 'All day' : label(Math.max(s, 0)) + ' – ' + label(e)}</b>`);
     let html = `<h4>${nice}</h4>`;
-    if (booked.length) html += `<p class="busy-note">Already booked: ${booked.join(', ')}</p>`;
-    if (!sOpts.length) {
-      html += `<div class="none-left">This day is fully booked. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
-    } else if (start === null) {
-      html += `<div class="step-label"><span>1. Choose a start time</span></div>` + grouped(sOpts);
+    if (!sOk.size) html += `<div class="none-left">This day is fully booked. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
+    if (start === null) {
+      html += `<div class="step-label"><span>1. Choose a start time</span></div>` + picker('start', allStarts, sOk, null);
     } else {
-      const eOpts = endOptions(bm, start);
+      const allEnds = []; for (let t = start + STEP; t <= LAST_END; t += STEP) allEnds.push(t);
+      const eOk = new Set(endOptions(bm, start));
       html += `<div class="step-label"><span>Start: <b style="color:var(--ink)">${label(start)}</b></span><button type="button" data-act="restart">Change</button></div>`;
-      html += `<div class="step-label"><span>2. Choose an end time</span></div><div class="chips" data-kind="end">${eOpts.map(t => chip(t, dur(t - start), t === end)).join('')}</div>`;
+      html += `<div class="step-label"><span>2. Choose an end time</span></div>` + picker('end', allEnds, eOk, end, t => eOk.has(t) ? dur(t - start) : '');
     }
     times.innerHTML = html;
     times.classList.add('show');
@@ -435,16 +444,18 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.nav) { view = new Date(view.getFullYear(), view.getMonth() + +b.dataset.nav, 1); render(); }
     else if (b.dataset.day) {
-      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day); start = end = null;
+      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day); start = end = null; tab = {start: null, end: null};
       root.querySelectorAll('.av-day').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       renderTimes(); sync();
     }
   });
   times.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.act === 'restart') { start = end = null; renderTimes(); sync(); return; }
+    if (b.dataset.tab) { tab[b.parentNode.dataset.kind] = b.dataset.tab; renderTimes(); return; }
+    if (b.disabled) return;
+    if (b.dataset.act === 'restart') { start = end = null; tab.end = null; renderTimes(); sync(); return; }
     const kind = b.parentNode.dataset.kind, t = +b.dataset.t;
-    if (kind === 'start') { start = t; end = null; renderTimes(); sync(); times.querySelector('[data-kind="end"] .tchip')?.focus({preventScroll: true}); }
+    if (kind === 'start') { start = t; end = null; tab.end = null; renderTimes(); sync(); times.querySelector('[data-kind="end"] .tchip')?.focus({preventScroll: true}); }
     if (kind === 'end') {
       end = t; renderTimes(); sync();
       if (window.matchMedia('(max-width:960px)').matches) summary.closest('form').scrollIntoView({behavior: 'smooth', block: 'start'});
