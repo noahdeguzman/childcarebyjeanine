@@ -22,7 +22,8 @@ const SETTINGS = {
   workdayEnd: 24,
 
   googleCalendarIds: [
-    "bf46d250622f878d42e6c511be01f01820d72791efa7fe7381367463edbdd150@group.calendar.google.com", // childcare
+    "7bfb31feb30baa773ae3462340d5af5db1ece33db62abe686bbdff59d06fb6ba@group.calendar.google.com", // Childcare by Jeanine (childcarebyjeanine@gmail.com), approved bookings go here
+    "bf46d250622f878d42e6c511be01f01820d72791efa7fe7381367463edbdd150@group.calendar.google.com", // old childcare calendar (personal account)
     "56332dbeae14f7361f87545bf68056c66261f3a5201e005c6394a30c69af852d@group.calendar.google.com", // personal
     "jeaninedeguzman1@gmail.com", // part-time job
   ],
