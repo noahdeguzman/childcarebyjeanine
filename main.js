@@ -390,7 +390,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       const st = busy && !past ? status(busyMins(busy, date), date) : '';
       const aria = date.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'}) + (st ? ', ' + {free: 'free', some: 'partly booked', full: 'fully booked'}[st] : '');
       const cls = ['av-day', date.getTime() === today.getTime() && 'today', selected && date.getTime() === selected.getTime() && 'sel'].filter(Boolean).join(' ');
-      cells += `<button type="button" class="${cls}" data-day="${d}" ${past ? 'disabled' : ''} aria-label="${aria}" aria-pressed="${!!(selected && date.getTime() === selected.getTime())}"><span class="n">${d}</span><i class="dot ${st}"></i></button>`;
+      cells += `<button type="button" class="${cls}${st === 'full' ? ' full' : ''}" data-day="${d}" ${past || st === 'full' ? 'disabled' : ''} aria-label="${aria}" aria-pressed="${!!(selected && date.getTime() === selected.getTime())}"><span class="n">${d}</span><i class="dot ${st}"></i></button>`;
     }
     root.innerHTML = `
       <div class="av-head">

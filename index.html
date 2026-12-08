@@ -236,6 +236,8 @@
   .av-day.today .n{box-shadow:0 0 0 1.5px var(--sage);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;padding-top:2px;margin:-4px 0 -3px}
   .av-day.sel{background:var(--sage-soft)}
   .av-day:disabled{color:#D3C7C2;cursor:default}
+  .av-day.full:disabled .n{text-decoration:line-through;text-decoration-color:rgba(224,122,122,.6)}
+  .av-day.full:disabled .dot{opacity:.55}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:transparent}
   .dot.free{background:#8DBF8A}
   .dot.some{background:#F2C94C}
@@ -551,6 +553,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=hours2"></script>
+<script src="main.js?v=full1"></script>
 </body>
 </html>
