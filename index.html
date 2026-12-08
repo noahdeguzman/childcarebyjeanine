@@ -235,6 +235,25 @@
   .dot.free{background:#8DBF8A}
   .dot.some{background:#F2C94C}
   .dot.full{background:#E07A7A}
+  .times{margin-top:16px;border-top:1.5px dashed var(--blush-2);padding:16px 4px 0;display:none}
+  .times.show{display:block;animation:fade .3s ease}
+  .times h4{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .times .step-label{font-size:.82rem;color:var(--muted);margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+  .times .step-label button{border:none;background:none;font:inherit;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-dark);cursor:pointer;padding:4px}
+  .tgroup{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:10px 0 6px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .tchip{border:1.5px solid var(--blush-2);background:var(--cream);border-radius:14px;font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);padding:10px 6px 8px;cursor:pointer;transition:all .15s;line-height:1.2}
+  .tchip small{display:block;font-weight:400;font-size:.72rem;color:var(--muted);margin-top:2px}
+  .tchip:hover{border-color:var(--sage);background:var(--white)}
+  .tchip.on{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff}
+  .tchip.on small{color:rgba(255,255,255,.8)}
+  .busy-note{font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  .busy-note b{font-weight:600;color:var(--ink)}
+  .none-left{background:var(--blush);border-radius:16px;padding:14px 16px 12px;font-size:.92rem;color:var(--ink)}
+  .pick-summary{display:flex;align-items:center;gap:12px;background:var(--sage-soft);border:1.5px solid transparent;border-radius:16px;padding:14px 16px 12px;margin-bottom:18px;font-weight:600;font-size:.98rem}
+  .pick-summary.empty{background:var(--cream);border:1.5px dashed var(--blush-2);color:var(--muted);font-weight:400}
+  .pick-summary.invalid{border-color:#E2A0A0;background:#FFF4F4}
+  .pick-summary .ps-change{margin-left:auto;border:none;background:none;font:inherit;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-dark);cursor:pointer}
   .av-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:14px 0 4px;font-size:.82rem;color:var(--muted)}
   .av-legend span{display:inline-flex;align-items:center;gap:7px}
   .av-detail{margin-top:14px;border-top:1.5px dashed var(--blush-2);padding:16px 6px 4px;display:none}
@@ -449,14 +468,14 @@
       <div class="book-grid">
         <div class="cal-card">
           <h3>My availability</h3>
-          <p class="legend">Tap a day to see when I'm already booked.</p>
+          <p class="legend">Pick a day, then choose your start and end time.</p>
           <div class="av" id="av" aria-live="polite"></div>
           <div class="av-legend">
             <span><i class="dot free"></i>Free</span>
             <span><i class="dot some"></i>Partly booked</span>
             <span><i class="dot full"></i>Fully booked</span>
           </div>
-          <div class="av-detail" id="av-detail"></div>
+          <div class="times" id="times" aria-live="polite"></div>
         </div>
         <form class="js-form" data-subject="Current family: booking request" novalidate>
           <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
@@ -465,11 +484,12 @@
             <div><label for="c-name">Your name</label><input id="c-name" name="Name" required maxlength="80" autocomplete="name"></div>
             <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email" maxlength="120"></div>
           </div>
-          <div class="row3">
-            <div><label for="c-date">Date</label><input id="c-date" name="Date" class="dp" required></div>
-            <div><label for="c-start">Start</label><select id="c-start" name="Start time" required data-times><option value="">Select</option></select></div>
-            <div><label for="c-end">End</label><select id="c-end" name="End time" required data-times="end"><option value="">Select</option></select></div>
+          <div class="pick-summary" id="pick-summary" tabindex="-1">
+            <span class="ps-icon">📅</span><span class="ps-text">Pick a day and time in the calendar</span>
           </div>
+          <input type="hidden" id="c-date" name="Date" required>
+          <input type="hidden" id="c-start" name="Start time" required>
+          <input type="hidden" id="c-end" name="End time" required>
           <div class="row">
             <div><label for="c-service">Type</label>
               <select id="c-service" name="Service"><option>Babysitting</option><option>Mobile nanny</option><option>Wedding / event</option></select></div>
@@ -503,6 +523,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=av1"></script>
+<script src="main.js?v=av2"></script>
 </body>
 </html>

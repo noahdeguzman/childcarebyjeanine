@@ -296,22 +296,27 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
 })();
 
 // Calendar
-// Availability calendar (custom, reads free/busy only)
+// Availability calendar: pick a day, then start & end times from what's free
 (() => {
-  const root = document.getElementById('av'), detail = document.getElementById('av-detail');
+  const root = document.getElementById('av'), times = document.getElementById('times');
   if (!root) return;
   const ids = (SETTINGS.googleCalendarIds || []).filter(Boolean);
   const live = !!(SETTINGS.googleApiKey && ids.length);
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const FIRST_START = 6 * 60, LAST_START = 23 * 60 + 30, LAST_END = 26 * 60, STEP = 30;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const first = new Date(today.getFullYear(), today.getMonth(), 1);
   const maxMonth = new Date(today.getFullYear(), today.getMonth() + 6, 1);
   const cache = {};
-  let view = new Date(first), selected = null, error = false;
+  let view = new Date(first), selected = null, start = null, end = null, error = false;
+  const $date = document.getElementById('c-date'), $start = document.getElementById('c-start'), $end = document.getElementById('c-end');
+  const summary = document.getElementById('pick-summary');
   const icon = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const key = d => d.getFullYear() + '-' + d.getMonth();
-  const tfmt = d => d.toLocaleTimeString('en-CA', {hour: 'numeric', minute: '2-digit'}).replace(/\./g, '').toUpperCase();
+  const label = m => { const h = Math.floor(m / 60) % 24, mm = m % 60; return ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+  const dur = mins => { const h = Math.floor(mins / 60), m = mins % 60; return (h ? h + ' hr' + (h > 1 ? 's' : '') : '') + (m ? (h ? ' ' : '') + m + ' min' : ''); };
+  const longDate = d => d.toLocaleDateString('en-CA', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
 
   const fetchMonth = async month => {
     const k = key(month);
@@ -332,29 +337,37 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     return (cache[k] = merged);
   };
 
-  // Busy blocks that touch a given day's bookable window
-  const dayInfo = (busy, day) => {
-    const ws = new Date(day); ws.setHours(SETTINGS.workdayStart, 0, 0, 0);
-    const we = new Date(day); we.setHours(0, 0, 0, 0); we.setTime(we.getTime() + SETTINGS.workdayEnd * 3600e3);
-    const dayStart = new Date(day), dayEnd = new Date(day.getTime() + 24 * 3600e3);
-    let covered = 0; const slots = [];
-    busy.forEach(([s, e]) => {
-      if (e <= dayStart || s >= dayEnd) return;
-      const a = new Date(Math.max(s, ws)), b = new Date(Math.min(e, we));
-      if (b > a) covered += b - a;
-      slots.push([new Date(Math.max(s, dayStart)), new Date(Math.min(e, dayEnd)), s <= dayStart && e >= dayEnd]);
+  // Busy ranges for a day as minutes from that day's midnight (covers into the next morning)
+  const busyMins = (busy, day) => {
+    const d0 = day.getTime(), out = [];
+    (busy || []).forEach(([s, e]) => {
+      const a = (s - d0) / 60000, b = (e - d0) / 60000;
+      if (b > 0 && a < LAST_END) out.push([Math.max(0, a), Math.min(LAST_END, b)]);
     });
-    const ratio = covered / (we - ws);
-    const status = ratio >= 0.85 ? 'full' : slots.length ? 'some' : 'free';
-    return {status, slots};
+    return out;
   };
+  const isFree = (bm, a, b) => !bm.some(([s, e]) => s < b && e > a);
+  const startOptions = (bm, day) => {
+    const opts = [], nowMin = day.getTime() === today.getTime() ? (Date.now() - day.getTime()) / 60000 + 60 : -1;
+    for (let t = FIRST_START; t <= LAST_START; t += STEP) if (t > nowMin && isFree(bm, t, t + STEP)) opts.push(t);
+    return opts;
+  };
+  const endOptions = (bm, s) => { const opts = []; for (let t = s + STEP; t <= LAST_END && isFree(bm, s, t); t += STEP) opts.push(t); return opts; };
+  const status = (bm, day) => {
+    const opts = startOptions(bm, day);
+    if (!opts.length) return 'full';
+    const total = (LAST_START - FIRST_START) / STEP + 1;
+    return opts.length >= total && !bm.some(([s, e]) => e > FIRST_START && s < LAST_END) ? 'free' : 'some';
+  };
+
+  const busyFor = () => live && !error ? cache[key(view)] : [];
 
   const render = async () => {
     const y = view.getFullYear(), m = view.getMonth();
     let busy = null;
     if (live && !error) {
       root.classList.add('loading');
-      try { busy = await fetchMonth(view); } catch (e) { error = true; console.warn(e); }
+      try { busy = await fetchMonth(view); } catch (err) { error = true; console.warn(err); }
       root.classList.remove('loading');
     }
     const startDow = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
@@ -362,10 +375,10 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     for (let i = 0; i < startDow; i++) cells += '<div></div>';
     for (let d = 1; d <= days; d++) {
       const date = new Date(y, m, d), past = date < today;
-      const st = busy && !past ? dayInfo(busy, date).status : '';
-      const label = date.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'}) + (st ? ', ' + {free: 'free', some: 'partly booked', full: 'fully booked'}[st] : '');
+      const st = busy && !past ? status(busyMins(busy, date), date) : '';
+      const aria = date.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'}) + (st ? ', ' + {free: 'free', some: 'partly booked', full: 'fully booked'}[st] : '');
       const cls = ['av-day', date.getTime() === today.getTime() && 'today', selected && date.getTime() === selected.getTime() && 'sel'].filter(Boolean).join(' ');
-      cells += `<button type="button" class="${cls}" data-day="${d}" ${past ? 'disabled' : ''} aria-label="${label}"><span class="n">${d}</span><i class="dot ${st}"></i></button>`;
+      cells += `<button type="button" class="${cls}" data-day="${d}" ${past ? 'disabled' : ''} aria-label="${aria}" aria-pressed="${!!(selected && date.getTime() === selected.getTime())}"><span class="n">${d}</span><i class="dot ${st}"></i></button>`;
     }
     root.innerHTML = `
       <div class="av-head">
@@ -376,43 +389,70 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
         </div>
       </div>
       <div class="av-grid">${cells}</div>
-      ${!live || error ? '<p class="av-note">Live availability is coming soon. Send a request or DM me on Instagram and I\'ll confirm.</p>' : ''}`;
-    if (selected && selected.getMonth() === m && selected.getFullYear() === y) showDetail(busy);
+      ${!live || error ? '<p class="av-note">Live availability is coming soon. Pick any time and I\'ll confirm.</p>' : ''}`;
   };
 
-  const showDetail = busy => {
-    if (!selected) return;
+  const chip = (t, extra, on) => `<button type="button" class="tchip${on ? ' on' : ''}" data-t="${t}">${label(t)}${extra ? `<small>${extra}</small>` : ''}</button>`;
+  const grouped = opts => {
+    const groups = [['Morning', t => t < 12 * 60], ['Afternoon', t => t >= 12 * 60 && t < 17 * 60], ['Evening', t => t >= 17 * 60 && t < 21 * 60], ['Night', t => t >= 21 * 60]];
+    return groups.map(([name, f]) => { const g = opts.filter(f); return g.length ? `<div class="tgroup">${name}</div><div class="chips" data-kind="start">${g.map(t => chip(t, '', t === start)).join('')}</div>` : ''; }).join('');
+  };
+
+  const renderTimes = () => {
+    if (!selected) { times.classList.remove('show'); return; }
+    const bm = busyMins(busyFor(), selected);
+    const sOpts = startOptions(bm, selected);
     const nice = selected.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'});
-    let body = '';
-    if (busy) {
-      const {status, slots} = dayInfo(busy, selected);
-      body = slots.length
-        ? '<p style="font-size:.85rem;color:var(--muted);margin-bottom:8px">Already booked:</p><div class="slots">' + slots.map(([a, b, allDay]) => `<span class="slot">${allDay ? 'All day' : tfmt(a) + ' – ' + tfmt(b)}</span>`).join('') + '</div>'
-        : '<div class="slots"><span class="slot free-all">Free all day 🌿</span></div>';
-      body = `<h4><i class="dot ${status}"></i>${nice}</h4>` + body + (status === 'full' ? '<p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">This day is full, but feel free to ask. Plans sometimes change!</p>' : '');
+    const booked = bm.filter(([s, e]) => e > FIRST_START && s < LAST_END).map(([s, e]) => `<b>${s <= 0 && e >= 24 * 60 ? 'All day' : label(Math.max(s, 0)) + ' – ' + label(e)}</b>`);
+    let html = `<h4>${nice}</h4>`;
+    if (booked.length) html += `<p class="busy-note">Already booked: ${booked.join(', ')}</p>`;
+    if (!sOpts.length) {
+      html += `<div class="none-left">This day is fully booked. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
+    } else if (start === null) {
+      html += `<div class="step-label"><span>1. Choose a start time</span></div>` + grouped(sOpts);
     } else {
-      body = `<h4>${nice}</h4>`;
+      const eOpts = endOptions(bm, start);
+      html += `<div class="step-label"><span>Start: <b style="color:var(--ink)">${label(start)}</b></span><button type="button" data-act="restart">Change</button></div>`;
+      html += `<div class="step-label"><span>2. Choose an end time</span></div><div class="chips" data-kind="end">${eOpts.map(t => chip(t, dur(t - start), t === end)).join('')}</div>`;
     }
-    body += '<button type="button" class="btn small" id="av-book">Request this day</button>';
-    detail.innerHTML = body;
-    detail.classList.add('show');
+    times.innerHTML = html;
+    times.classList.add('show');
+  };
+
+  const sync = () => {
+    $date.value = selected ? longDate(selected) : '';
+    $start.value = start !== null ? label(start) : '';
+    $end.value = end !== null ? (end === 24 * 60 ? '12:00 AM (midnight)' : label(end)) + (end > 24 * 60 ? ' (next day)' : '') : '';
+    const done = selected && start !== null && end !== null;
+    summary.classList.toggle('empty', !done);
+    summary.innerHTML = done
+      ? `<span class="ps-icon">📅</span><span class="ps-text">${selected.toLocaleDateString('en-CA', {weekday: 'short', month: 'short', day: 'numeric'})} · ${label(start)} – ${label(end)} <span style="font-weight:400;color:var(--muted)">(${dur(end - start)})</span></span><button type="button" class="ps-change">Change</button>`
+      : `<span class="ps-icon">📅</span><span class="ps-text">${selected ? (start === null ? 'Now choose a start time' : 'Now choose an end time') : 'Pick a day and time in the calendar'}</span>`;
+    if (done) [$date, $start, $end].forEach(i => i.dispatchEvent(new Event('change', {bubbles: true})));
   };
 
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.nav) { view = new Date(view.getFullYear(), view.getMonth() + +b.dataset.nav, 1); render(); }
     else if (b.dataset.day) {
-      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day);
-      root.querySelectorAll('.av-day.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
-      showDetail(live && !error ? cache[key(view)] : null);
+      selected = new Date(view.getFullYear(), view.getMonth(), +b.dataset.day); start = end = null;
+      root.querySelectorAll('.av-day').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      renderTimes(); sync();
     }
   });
-  detail.addEventListener('click', e => {
-    if (e.target.id !== 'av-book' || !selected) return;
-    const input = document.getElementById('c-date');
-    if (input && input.dpSet) input.dpSet(new Date(selected));
-    document.getElementById('c-start-btn')?.focus({preventScroll: true});
-    input?.closest('form')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  times.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'restart') { start = end = null; renderTimes(); sync(); return; }
+    const kind = b.parentNode.dataset.kind, t = +b.dataset.t;
+    if (kind === 'start') { start = t; end = null; renderTimes(); sync(); times.querySelector('[data-kind="end"] .tchip')?.focus({preventScroll: true}); }
+    if (kind === 'end') {
+      end = t; renderTimes(); sync();
+      if (window.matchMedia('(max-width:960px)').matches) summary.closest('form').scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  });
+  summary.addEventListener('click', e => {
+    if (!e.target.closest('.ps-change') && !summary.classList.contains('empty')) return;
+    root.closest('.cal-card').scrollIntoView({behavior: 'smooth', block: 'start'});
   });
   render();
 })();
@@ -440,11 +480,13 @@ const showErr = (field, target, msg) => {
   }
 };
 const clearErr = field => {
+  if (field.type === 'hidden') { const sm = document.getElementById('pick-summary'); if (sm && document.getElementById('c-end').value) { sm.classList.remove('invalid'); if (sm.nextElementSibling?.classList.contains('err')) sm.nextElementSibling.remove(); } return; }
   const host = field.closest('.dp-wrap, .cs-wrap') || field;
   (field.closest('.cs-wrap')?.querySelector('.cs-btn') || field).classList.remove('invalid');
   if (host.nextElementSibling?.classList.contains('err')) host.nextElementSibling.remove();
 };
 function validate(f) {
+  const sm0 = f.querySelector('#pick-summary'); if (sm0) { sm0.classList.remove('invalid'); if (sm0.nextElementSibling?.classList.contains('err')) sm0.nextElementSibling.remove(); }
   let first = null;
   f.querySelectorAll('input[required], textarea[required], select[data-required]').forEach(el => {
     const v = (el.value || '').trim();
@@ -455,6 +497,7 @@ function validate(f) {
     else if (el.type === 'number' && (+v < +(el.min || 0) || (el.max && +v > +el.max))) msg = 'Please enter a number from ' + el.min + ' to ' + el.max;
     if (el.classList.contains('dp') && !v) msg = 'Please pick a date';
     if (!msg) return clearErr(el);
+    if (el.type === 'hidden') { const sm = document.getElementById('pick-summary'); sm.classList.add('invalid'); if (!sm.nextElementSibling?.classList.contains('err')) { const er = document.createElement('span'); er.className = 'err'; er.setAttribute('role', 'alert'); er.textContent = 'Please pick a day, start and end time in the calendar'; sm.after(er); } first = first || sm; return; }
     const target = el.tagName === 'SELECT' ? el.parentNode.querySelector('.cs-btn') : el;
     showErr(el, target, msg);
     first = first || target;
