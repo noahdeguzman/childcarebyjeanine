@@ -11,7 +11,7 @@ const SETTINGS = {
   // You can list more than one: e.g. her childcare calendar AND her personal calendar.
   // Every calendar listed must be public with "See only free/busy (hide details)".
   // Free Google API key (Calendar API only, restricted to childcarebyjeanine.ca). Leave "" until set up.
-  googleApiKey: "",
+  googleApiKey: "AIzaSyCcPL5W9lWBB1LzN49bTk8v_-BaHgxpLR4",
 
   // Her bookable hours, used to decide "partly" vs "fully" booked (24h clock; 26 = 2 AM next day).
   workdayStart: 7,
