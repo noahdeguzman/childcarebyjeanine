@@ -444,6 +444,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     const stamp = mins => { const d = new Date(selected.getTime() + mins * 60000); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00'; };
     form.dataset.calStart = done ? stamp(start) : '';
     form.dataset.calEnd = done ? stamp(end) : '';
+    form.dataset.hours = done ? dur(end - start) : '';
     form.dataset.when = done ? selected.toLocaleDateString('en-CA', {weekday: 'short', month: 'short', day: 'numeric'}) + ', ' + label(start) + ' – ' + label(end) : '';
     summary.classList.toggle('empty', !done);
     summary.innerHTML = done
@@ -572,16 +573,24 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
   if (f.dataset.subject.startsWith('Current family')) {
     const when = f.dataset.when || data.Date;
     const first = (data.Name || '').split(' ')[0] || 'there';
-    data._subject = '🗓️ New booking request: ' + (data.Name || '') + ' · ' + when;
-    // One short link to a branded review page with Approve / Decline buttons
-    const payload = JSON.stringify({n: data.Name, m: data.email, s: f.dataset.calStart, e: f.dataset.calEnd, t: data.Service, k: data['Number of kids'], l: data.Location, o: data.Notes || undefined});
-    let code;
-    try {
-      const stream = new Blob([payload]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-      code = new Uint8Array(await new Response(stream).arrayBuffer());
-    } catch { code = new TextEncoder().encode(payload); }
-    const b64 = btoa(String.fromCharCode(...code)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    data['👉 Approve or decline'] = location.origin + '/review/#' + b64;
+    data._subject = 'Booking request from ' + (data.Name || 'a family') + ' for ' + when + (f.dataset.hours ? ' (' + f.dataset.hours + ')' : '');
+    // Total time, shown right after the end time
+    if (f.dataset.hours) {
+      const after = {}; let past = false;
+      Object.keys(data).forEach(k => { if (past) { after[k] = data[k]; delete data[k]; } if (k === 'End time') past = true; });
+      data['Total time'] = f.dataset.hours;
+      Object.assign(data, after);
+    }
+    // One-tap actions for Jeanine
+    const cal = 'https://calendar.google.com/calendar/r/eventedit?src=' + encodeURIComponent((SETTINGS.googleCalendarIds || [])[0] || '')
+      + '&text=' + encodeURIComponent('👶 ' + (data.Service || 'Sit') + ': ' + (data.Name || '') + ' · Childcare by Jeanine')
+      + '&add=' + encodeURIComponent(data.email || '')
+      + '&dates=' + f.dataset.calStart + '/' + f.dataset.calEnd + '&ctz=America/Vancouver'
+      + '&location=' + encodeURIComponent(data.Location || '')
+      + '&details=' + encodeURIComponent('Kids: ' + (data['Number of kids'] || '') + '\nEmail: ' + (data.email || '') + (data.Notes ? '\nNotes: ' + data.Notes : '') + '\n\nChildcare by Jeanine 🤍 childcarebyjeanine.ca');
+    const gmail = (subj, body) => 'https://mail.google.com/mail/?view=cm&fs=1&authuser=' + encodeURIComponent(SETTINGS.email) + '&to=' + encodeURIComponent(data.email || '') + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    data['✅ Approve (add to calendar)'] = cal;
+    data['❌ Decline politely'] = gmail('About your booking request for ' + when, `Hi ${first},\n\nThank you so much for thinking of me! Unfortunately I'm not able to take ${when}. If another day or time works for you, I'd love to help.\n\nJeanine 🤍\nChildcare by Jeanine`);
   }
   data._template = 'table';
   const thanks = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you <span style="white-space:nowrap">within a day 🤍</span></p></div>';
