@@ -336,7 +336,10 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     const all = [];
     Object.entries(data.calendars || {}).forEach(([id, c]) => {
       if (c.errors && c.errors.length) console.warn('[availability] Calendar can\'t be read (is it public, free/busy?):', id, c.errors.map(e => e.reason).join(', '));
-      else console.info('[availability]', id, (c.busy || []).length, 'busy blocks');
+      else {
+        const f = d => new Date(d).toLocaleString('en-CA', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+        console.info('[availability]', id.slice(0, 8) + '…', (c.busy || []).length, 'busy blocks:\n' + (c.busy || []).map(b => '  ' + f(b.start) + ' → ' + f(b.end)).join('\n'));
+      }
       (c.busy || []).forEach(b => all.push([new Date(b.start), new Date(b.end)]));
     });
     all.sort((a, b) => a[0] - b[0]);
