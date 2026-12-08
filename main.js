@@ -10,7 +10,11 @@ const SETTINGS = {
   // Leave "" to show the "coming soon" message.
   // You can list more than one: e.g. her childcare calendar AND her personal calendar.
   // Every calendar listed must be public with "See only free/busy (hide details)".
-  googleCalendarIds: [],
+  googleCalendarIds: [
+    "bf46d250622f878d42e6c511be01f01820d72791efa7fe7381367463edbdd150@group.calendar.google.com", // childcare
+    "56332dbeae14f7361f87545bf68056c66261f3a5201e005c6394a30c69af852d@group.calendar.google.com", // personal
+    "jeaninedeguzman1@gmail.com", // part-time job
+  ],
 
   // Full link to her Google Form for feedback
   feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeUGqG7ST6JD31BtvKxHqiUa1fO4LeY-PdTTr_qBMqXA1Qk3g/viewform",
