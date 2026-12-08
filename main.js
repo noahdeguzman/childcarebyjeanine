@@ -573,17 +573,53 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
     data['❌ Decline politely'] = mail('About your booking request for ' + when, `Hi ${first},\n\nThank you so much for thinking of me! Unfortunately I'm not able to take ${when}. If another day or time works for you, I'd love to help.\n\nJeanine 🤍\nChildcare by Jeanine`);
   }
   data._template = 'table';
+  const thanks = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you within a day. 🤍</p></div>';
+  const showNote = (html, kind) => {
+    let n = f.querySelector('.send-note');
+    if (!n) { n = document.createElement('div'); n.className = 'send-note'; n.setAttribute('role', 'alert'); btn.after(n); }
+    n.className = 'send-note ' + (kind || ''); n.innerHTML = html;
+  };
+  // Plan B: a regular form post (works even when background sending is blocked)
+  const postNormally = () => {
+    const pf = document.createElement('form');
+    pf.method = 'POST'; pf.action = 'https://formsubmit.co/' + SETTINGS.email; pf.style.display = 'none';
+    const next = location.origin + location.pathname + '?sent=1#book';
+    Object.entries({...data, _next: next, _captcha: 'false'}).forEach(([k, v]) => {
+      const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; pf.appendChild(i);
+    });
+    document.body.appendChild(pf); pf.submit();
+  };
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + SETTINGS.email, {
-      method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(data)
+      method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(data)
     });
-    if (!r.ok) throw 0;
-    f.innerHTML = '<div class="thanks"><div class="script">thank you!</div><p>Your request is on its way. I\'ll get back to you within a day. 🤍</p></div>';
-  } catch {
-    btn.disabled = false; btn.textContent = label;
-    alert('Sorry, that didn\'t send. Please DM @childcarebyjeanine on Instagram.');
+    let res = {};
+    try { res = await r.json(); } catch {}
+    const msg = String(res.message || '');
+    if (r.ok && String(res.success) !== 'false') { f.innerHTML = thanks; return; }
+    if (/activat/i.test(msg)) {
+      btn.disabled = false; btn.textContent = label;
+      showNote('Almost there! This form is waiting to be activated. Jeanine, check your inbox (and spam) for an email from FormSubmit and click <b>Activate Form</b>, then send this again.', 'warn');
+      return;
+    }
+    console.warn('FormSubmit:', r.status, msg);
+    throw new Error(msg || ('HTTP ' + r.status));
+  } catch (err) {
+    console.warn('Background send failed, using regular form post instead:', err);
+    btn.textContent = 'Sending...';
+    postNormally();
   }
 }));
+
+// Thank-you after a regular form post comes back
+if (new URLSearchParams(location.search).get('sent')) {
+  const note = document.createElement('div');
+  note.className = 'toast';
+  note.innerHTML = '<span class="script" style="font-size:2rem;color:#fff;margin-right:6px">thank you!</span> Your request was sent. I\'ll reply within a day 🤍';
+  document.body.appendChild(note);
+  setTimeout(() => note.classList.add('hide'), 6000);
+  history.replaceState(null, '', location.pathname + '#book');
+}
 
 // Reveal on scroll
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
