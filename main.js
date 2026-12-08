@@ -388,7 +388,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     for (let d = 1; d <= days; d++) {
       const date = new Date(y, m, d), past = date < today;
       const st = busy && !past ? status(busyMins(busy, date), date) : '';
-      const aria = date.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'}) + (st ? ', ' + {free: 'free', some: 'partly booked', full: 'fully booked'}[st] : '');
+      const aria = date.toLocaleDateString('en-CA', {weekday: 'long', month: 'long', day: 'numeric'}) + (st ? ', ' + {free: 'free', some: 'partly booked', full: 'busy'}[st] : '');
       const cls = ['av-day', date.getTime() === today.getTime() && 'today', selected && date.getTime() === selected.getTime() && 'sel'].filter(Boolean).join(' ');
       cells += `<button type="button" class="${cls}${st === 'full' ? ' full' : ''}" data-day="${d}" ${past || st === 'full' ? 'disabled' : ''} aria-label="${aria}" aria-pressed="${!!(selected && date.getTime() === selected.getTime())}"><span class="n">${d}</span><i class="dot ${st}"></i></button>`;
     }
@@ -419,7 +419,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     else if (end === null) status = `<span><b>${label(start)}</b> → tap your <b>end</b> time</span><button type="button" data-act="reset">Reset</button>`;
     else status = `<span><b>${label(start)} → ${label(end)}</b> · ${dur(end - start)}</span><button type="button" data-act="reset">Reset</button>`;
     let html = `<h4>${nice}</h4>`;
-    if (!okStarts.size) html += `<div class="none-left">This day is fully booked. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
+    if (!okStarts.size) html += `<div class="none-left">I'm busy this day. Try another day, or DM me on Instagram. Plans sometimes change!</div>`;
     html += `<div class="step-label range-status">${status}</div><div class="chips range${end !== null ? ' done' : ''}" data-kind="range">`;
     ALL.forEach(t => {
       const isStart = t === start, isEnd = t === end;
