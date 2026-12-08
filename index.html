@@ -264,7 +264,10 @@
   .chips.range .tchip:not(:disabled):not(.edge):not(.mid):not(.preview){background:var(--cream);border-color:var(--blush-2);border-radius:12px;margin:0 3px}
   .chips.range .tchip:disabled{margin:0 3px;border-radius:12px;border-color:var(--blush-2)}
   .chips.range .tchip.mid,.chips.range .tchip.preview{background:var(--sage-soft);border-color:var(--sage-soft);color:var(--sage-dark)}
-  .chips.range .tchip.edge{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff;border-radius:999px;z-index:1}
+  .chips.range .tchip.edge{background:transparent;border:0;padding:0;border-radius:0;margin:0;background-origin:border-box}
+  .chips.range .tchip.edge .pill{display:block;background:var(--sage-dark);border:1.5px solid var(--sage-dark);color:#fff;border-radius:999px;padding:9px 2px 7px}
+  .chips.range.done .tchip.is-start:not(.is-end){background:linear-gradient(90deg,transparent 50%,var(--sage-soft) 50%)}
+  .chips.range.done .tchip.is-end:not(.is-start){background:linear-gradient(90deg,var(--sage-soft) 50%,transparent 50%)}
   .chips.range .tchip{white-space:nowrap;font-size:.8rem;padding:9px 2px 7px}
   .chips.range .tchip .ap{display:inline;font-size:.62rem;font-weight:700;margin-left:2px;color:inherit;opacity:.75;letter-spacing:.04em}
   .chips.range .tchip:disabled:not(.busy){text-decoration:none;border-style:solid;color:#CDBFB9;opacity:.7}
@@ -553,6 +556,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=busy1"></script>
+<script src="main.js?v=band1"></script>
 </body>
 </html>

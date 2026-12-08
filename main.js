@@ -428,7 +428,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       const busy = t < LAST_END ? !isFree(bm, t, t + STEP) : !isFree(bm, t - STEP, t);
       const cls = ['tchip', (isStart || isEnd) && 'edge', isStart && 'is-start', isEnd && 'is-end', inRange && 'mid', t >= 24 * 60 && 'late', !enabled && busy && 'busy'].filter(Boolean).join(' ');
       const aria = label(t) + (isStart ? ', start' : isEnd ? ', end' : '') + (!enabled ? (busy ? ', booked' : ', unavailable') : '');
-      html += `<button type="button" class="${cls}" data-t="${t}" ${enabled ? '' : 'disabled'} aria-label="${aria}" aria-pressed="${isStart || isEnd}">${label(t).replace(/ (AM|PM)$/, '<small class="ap">$1</small>')}</button>`;
+      html += `<button type="button" class="${cls}" data-t="${t}" ${enabled ? '' : 'disabled'} aria-label="${aria}" aria-pressed="${isStart || isEnd}">${(isStart || isEnd) ? '<span class="pill">' : ''}${label(t).replace(/ (AM|PM)$/, '<small class="ap">$1</small>')}${(isStart || isEnd) ? '</span>' : ''}</button>`;
     });
     html += '</div>';
     times.innerHTML = html;
