@@ -428,6 +428,11 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
     $start.value = start !== null ? label(start) : '';
     $end.value = end !== null ? (end === 24 * 60 ? '12:00 AM (midnight)' : label(end)) + (end > 24 * 60 ? ' (next day)' : '') : '';
     const done = selected && start !== null && end !== null;
+    const form = summary.closest('form');
+    const stamp = mins => { const d = new Date(selected.getTime() + mins * 60000); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00'; };
+    form.dataset.calStart = done ? stamp(start) : '';
+    form.dataset.calEnd = done ? stamp(end) : '';
+    form.dataset.when = done ? selected.toLocaleDateString('en-CA', {weekday: 'short', month: 'short', day: 'numeric'}) + ', ' + label(start) + ' – ' + label(end) : '';
     summary.classList.toggle('empty', !done);
     summary.innerHTML = done
       ? `<span class="ps-icon">📅</span><span class="ps-text">${selected.toLocaleDateString('en-CA', {weekday: 'short', month: 'short', day: 'numeric'})} · ${label(start)} – ${label(end)} <span style="font-weight:400;color:var(--muted)">(${dur(end - start)})</span></span><button type="button" class="ps-change">Change</button>`
@@ -552,7 +557,21 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
   if (data._honey) return; // bot filled the hidden field
   for (const k in data) if (typeof data[k] === 'string') data[k] = data[k].slice(0, 2000);
   data._subject = f.dataset.subject;
-  if (f.dataset.subject.startsWith('Current family')) data._subject = 'Booking request: ' + (data.Name || '') + (data.Date ? ' on ' + data.Date : '');
+  if (f.dataset.subject.startsWith('Current family')) {
+    const when = f.dataset.when || data.Date;
+    const first = (data.Name || '').split(' ')[0] || 'there';
+    data._subject = '🗓️ New booking request: ' + (data.Name || '') + ' · ' + when;
+    // One-tap actions for Jeanine
+    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent('👶 ' + (data.Service || 'Sit') + ': ' + (data.Name || ''))
+      + '&dates=' + f.dataset.calStart + '/' + f.dataset.calEnd + '&ctz=America/Vancouver'
+      + '&location=' + encodeURIComponent(data.Location || '')
+      + '&details=' + encodeURIComponent('Kids: ' + (data['Number of kids'] || '') + '\nEmail: ' + (data.email || '') + (data.Notes ? '\nNotes: ' + data.Notes : ''));
+    const mail = (subj, body) => 'mailto:' + encodeURIComponent(data.email || '') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    data['✅ 1. Approve: add to my calendar'] = cal;
+    data['💌 2. Confirm with the parent'] = mail('You\'re booked! ' + when, `Hi ${first},\n\nYou're all set for ${when}. See you then!\n\nJeanine 🤍\nChildcare by Jeanine`);
+    data['❌ Decline politely'] = mail('About your booking request for ' + when, `Hi ${first},\n\nThank you so much for thinking of me! Unfortunately I'm not able to take ${when}. If another day or time works for you, I'd love to help.\n\nJeanine 🤍\nChildcare by Jeanine`);
+  }
   data._template = 'table';
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + SETTINGS.email, {
