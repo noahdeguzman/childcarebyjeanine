@@ -8,7 +8,7 @@ const SETTINGS = {
 
   // Web3Forms access key (free). Get one at web3forms.com by entering Jeanine's email.
   // When set, forms send through Web3Forms instead of FormSubmit.
-  web3formsKey: "",
+  web3formsKey: "a836e92f-ad8a-4aa0-b0e6-66a2e31c2507",
 
   // Her public Google Calendar ID (Settings > calendar > "Integrate calendar" > Calendar ID).
   // Leave "" to show the "coming soon" message.
