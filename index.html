@@ -200,6 +200,9 @@
   .dp-foot button:first-child{color:var(--muted)}
   .hint{font-size:.85rem;color:var(--muted);margin:-6px 0 12px}
   .hint a{color:var(--sage-dark);font-weight:600}
+  .opt{font-weight:400;color:var(--muted);font-size:.8rem;letter-spacing:.02em}
+  input.invalid,textarea.invalid{border-color:#E2A0A0;background-color:#FFF4F4}
+  .err{display:block;color:#B8566A;font-size:.82rem;font-weight:600;margin:-10px 0 14px 4px}
   .form-note{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
   .thanks{text-align:center;padding:40px 10px}
   .thanks .script{font-size:4.4rem}
@@ -385,26 +388,26 @@
             <li><h3>Book your first sit</h3><p>Once we're a fit, you can book me anytime from the Current family tab.</p></li>
           </ol>
         </div>
-        <form class="js-form" data-subject="New family: meet & greet request">
+        <form class="js-form" data-subject="New family: meet & greet request" novalidate>
           <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
           <h3>Meet &amp; greet request</h3>
           <div class="row">
             <div><label for="n-name">Your name</label><input id="n-name" name="Name" required maxlength="80" autocomplete="name"></div>
-            <div><label for="n-email">Email</label><input id="n-email" name="email" type="email" required></div>
+            <div><label for="n-email">Email</label><input id="n-email" name="email" type="email" required autocomplete="email" maxlength="120"></div>
           </div>
           <div class="row">
-            <div><label for="n-phone">Phone</label><input id="n-phone" name="Phone" type="tel"></div>
+            <div><label for="n-phone">Phone</label><input id="n-phone" name="Phone" type="tel" required autocomplete="tel" maxlength="30" placeholder="So I can text to confirm"></div>
             <div><label for="n-service">Interested in</label>
-              <select id="n-service" name="Service"><option>Babysitting</option><option>Mobile nanny</option><option>Wedding / event sitting</option><option>Not sure yet</option></select></div>
+              <select id="n-service" name="Service" required><option value="">Select</option><option>Babysitting</option><option>Mobile nanny</option><option>Wedding / event sitting</option><option>Not sure yet</option></select></div>
           </div>
           <label for="n-kids">Kids &amp; ages</label>
-          <input id="n-kids" name="Kids and ages" placeholder="e.g. 2 kids, ages 3 and 6" required>
+          <input id="n-kids" name="Kids and ages" placeholder="e.g. 2 kids, ages 3 and 6" required maxlength="200">
           <div class="row">
             <div><label for="n-date">Preferred date</label><input id="n-date" name="Preferred meet date" class="dp" required></div>
             <div><label for="n-time">Preferred time</label>
-              <select id="n-time" name="Preferred meet time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Flexible</option></select></div>
+              <select id="n-time" name="Preferred meet time" required><option value="">Select</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Flexible</option></select></div>
           </div>
-          <label for="n-msg">Anything I should know?</label>
+          <label for="n-msg">Anything I should know? <span class="opt">(optional)</span></label>
           <textarea id="n-msg" name="Message" maxlength="2000" placeholder="Neighbourhood, routines, allergies, event details..."></textarea>
           <button class="btn" type="submit">Request meet &amp; greet</button>
           <p class="form-note">I'll reply within a day to confirm a time. Please don't include your child's full name or your home address here; we'll share those privately.</p>
@@ -422,12 +425,12 @@
             <div class="cal-empty"><div><div class="script">coming soon</div>Calendar is being set up. DM me on Instagram for availability in the meantime.</div></div>
           </div>
         </div>
-        <form class="js-form" data-subject="Current family: booking request">
+        <form class="js-form" data-subject="Current family: booking request" novalidate>
           <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
           <h3>Booking request</h3>
           <div class="row">
             <div><label for="c-name">Your name</label><input id="c-name" name="Name" required maxlength="80" autocomplete="name"></div>
-            <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required></div>
+            <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email" maxlength="120"></div>
           </div>
           <div class="row3">
             <div><label for="c-date">Date</label><input id="c-date" name="Date" class="dp" required></div>
@@ -437,12 +440,12 @@
           <div class="row">
             <div><label for="c-service">Type</label>
               <select id="c-service" name="Service"><option>Babysitting</option><option>Mobile nanny</option><option>Wedding / event</option></select></div>
-            <div><label for="c-kids">How many kids?</label><input id="c-kids" name="Number of kids" type="number" min="1" value="1"></div>
+            <div><label for="c-kids">How many kids?</label><input id="c-kids" name="Number of kids" type="number" min="1" max="10" value="1" required inputmode="numeric"></div>
           </div>
           <label for="c-where">Location</label>
-          <input id="c-where" name="Location" maxlength="200" placeholder="Usual home, or venue / hotel name for events">
+          <input id="c-where" name="Location" required maxlength="200" placeholder="Usual home, or venue / hotel name for events">
           <p class="hint" style="margin:-8px 0 16px">New or changed addresses are always confirmed with you by phone first.</p>
-          <label for="c-msg">Notes</label>
+          <label for="c-msg">Notes <span class="opt">(optional)</span></label>
           <textarea id="c-msg" name="Notes" maxlength="2000" placeholder="Anything new since last time?"></textarea>
           <button class="btn" type="submit">Request booking</button>
           <p class="form-note">Bookings are confirmed once I reply. Please share addresses and door codes privately, not here. Thank you! 🤍</p>
@@ -467,6 +470,6 @@
   <p>© <span id="yr"></span> Childcare by Jeanine · Safe. Nurturing. Play-based.</p>
 </footer>
 
-<script src="main.js?v=nocode1"></script>
+<script src="main.js?v=req1"></script>
 </body>
 </html>

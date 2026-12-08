@@ -248,6 +248,7 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       selected = date;
       input.value = fmt(date);
       input.classList.remove('invalid');
+      input.dispatchEvent(new Event('change', {bubbles: true}));
       close(true);
     };
     const moveFocus = delta => {
@@ -295,13 +296,51 @@ tabs.forEach(t => t.addEventListener('click', () => {
 }));
 if (location.hash === '#book-current') document.querySelector('[data-panel="current"]').click();
 
+// Friendly, on-brand validation
+const MESSAGES = {
+  'Name': 'Please add your name', 'email': 'Please add your email', 'Phone': 'Please add a phone number',
+  'Kids and ages': 'Tell me your kids’ ages', 'Location': 'Where will the sit be?', 'Number of kids': 'How many kids?',
+};
+const showErr = (field, target, msg) => {
+  target.classList.add('invalid');
+  const host = field.closest('.dp-wrap, .cs-wrap') || field;
+  if (!host.nextElementSibling || !host.nextElementSibling.classList.contains('err')) {
+    const e = document.createElement('span'); e.className = 'err'; e.setAttribute('role', 'alert'); e.textContent = msg;
+    host.after(e);
+  }
+};
+const clearErr = field => {
+  const host = field.closest('.dp-wrap, .cs-wrap') || field;
+  (field.closest('.cs-wrap')?.querySelector('.cs-btn') || field).classList.remove('invalid');
+  if (host.nextElementSibling?.classList.contains('err')) host.nextElementSibling.remove();
+};
+function validate(f) {
+  let first = null;
+  f.querySelectorAll('input[required], textarea[required], select[data-required]').forEach(el => {
+    const v = (el.value || '').trim();
+    let msg = '';
+    if (!v) msg = el.tagName === 'SELECT' || el.classList.contains('dp') ? 'Please choose one' : (MESSAGES[el.name] || 'This one’s needed');
+    else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = 'That email doesn’t look quite right';
+    else if (el.type === 'tel' && v.replace(/\D/g, '').length < 7) msg = 'That number looks too short';
+    else if (el.type === 'number' && (+v < +(el.min || 0) || (el.max && +v > +el.max))) msg = 'Please enter a number from ' + el.min + ' to ' + el.max;
+    if (el.classList.contains('dp') && !v) msg = 'Please pick a date';
+    if (!msg) return clearErr(el);
+    const target = el.tagName === 'SELECT' ? el.parentNode.querySelector('.cs-btn') : el;
+    showErr(el, target, msg);
+    first = first || target;
+  });
+  if (first) { first.scrollIntoView({behavior: 'smooth', block: 'center'}); first.focus({preventScroll: true}); }
+  return !first;
+}
+document.querySelectorAll('.js-form').forEach(f => {
+  f.addEventListener('input', e => clearErr(e.target));
+  f.addEventListener('change', e => clearErr(e.target));
+});
+
 // Forms (sent with FormSubmit's AJAX endpoint so parents stay on the page)
 document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
-  const missing = [...f.querySelectorAll('input.dp[required]')].find(i => !i.value);
-  if (missing) { missing.classList.add('invalid'); missing.click(); return; }
-  const emptySel = [...f.querySelectorAll('select[data-required]')].find(s => !s.value);
-  if (emptySel) { const b = emptySel.parentNode.querySelector('.cs-btn'); b.classList.add('invalid'); b.click(); return; }
+  if (!validate(f)) return;
   const btn = f.querySelector('button[type=submit]');
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Sending...';
