@@ -566,7 +566,8 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
     const first = (data.Name || '').split(' ')[0] || 'there';
     data._subject = '🗓️ New booking request: ' + (data.Name || '') + ' · ' + when;
     // One-tap actions for Jeanine
-    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    const cal = 'https://calendar.google.com/calendar/r/eventedit?'
+      + 'src=' + encodeURIComponent((SETTINGS.googleCalendarIds || [])[0] || '')
       + '&text=' + encodeURIComponent('👶 ' + (data.Service || 'Sit') + ': ' + (data.Name || ''))
       + '&dates=' + f.dataset.calStart + '/' + f.dataset.calEnd + '&ctz=America/Vancouver'
       + '&location=' + encodeURIComponent(data.Location || '')
