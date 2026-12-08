@@ -331,10 +331,14 @@ document.querySelectorAll('select[data-times]').forEach(sel => {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({timeMin: timeMin.toISOString(), timeMax: timeMax.toISOString(), items: ids.map(id => ({id}))})
     });
-    if (!r.ok) throw new Error('freebusy ' + r.status);
+    if (!r.ok) { console.warn('[availability] Google API error', r.status, await r.text()); throw new Error('freebusy ' + r.status); }
     const data = await r.json();
     const all = [];
-    Object.values(data.calendars || {}).forEach(c => (c.busy || []).forEach(b => all.push([new Date(b.start), new Date(b.end)])));
+    Object.entries(data.calendars || {}).forEach(([id, c]) => {
+      if (c.errors && c.errors.length) console.warn('[availability] Calendar can\'t be read (is it public, free/busy?):', id, c.errors.map(e => e.reason).join(', '));
+      else console.info('[availability]', id, (c.busy || []).length, 'busy blocks');
+      (c.busy || []).forEach(b => all.push([new Date(b.start), new Date(b.end)]));
+    });
     all.sort((a, b) => a[0] - b[0]);
     const merged = [];
     all.forEach(iv => { const last = merged[merged.length - 1]; if (last && iv[0] <= last[1]) last[1] = new Date(Math.max(last[1], iv[1])); else merged.push(iv); });
