@@ -6,6 +6,10 @@ const SETTINGS = {
   // First submission sends Jeanine a one-time "Activate" email. Click it once.
   email: "childcarebyjeanine@gmail.com",
 
+  // Web3Forms access key (free). Get one at web3forms.com by entering Jeanine's email.
+  // When set, forms send through Web3Forms instead of FormSubmit.
+  web3formsKey: "",
+
   // Her public Google Calendar ID (Settings > calendar > "Integrate calendar" > Calendar ID).
   // Leave "" to show the "coming soon" message.
   // You can list more than one: e.g. her childcare calendar AND her personal calendar.
@@ -589,6 +593,21 @@ document.querySelectorAll('.js-form').forEach(f => f.addEventListener('submit', 
     });
     document.body.appendChild(pf); pf.submit();
   };
+  if (SETTINGS.web3formsKey) {
+    try {
+      const payload = {access_key: SETTINGS.web3formsKey, subject: data._subject, from_name: 'Childcare by Jeanine website', replyto: data.email};
+      Object.entries(data).forEach(([k, v]) => { if (!k.startsWith('_')) payload[k] = v; });
+      const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(payload)});
+      const res = await r.json().catch(() => ({}));
+      if (r.ok && res.success) { f.innerHTML = thanks; return; }
+      throw new Error(res.message || ('HTTP ' + r.status));
+    } catch (err) {
+      console.warn('Web3Forms:', err);
+      btn.disabled = false; btn.textContent = label;
+      showNote('Sorry, that didn\'t send. Please try again in a moment, or DM <a href="https://instagram.com/childcarebyjeanine" target="_blank" rel="noopener">@childcarebyjeanine</a> on Instagram.');
+      return;
+    }
+  }
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + SETTINGS.email, {
       method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(data)
